@@ -242,15 +242,17 @@
             <span style="font-size:12px">(los PNG pequeños de pixel art entran píxel a píxel)</span>
           </div>
           <input type="file" id="file" accept="image/*" hidden>
-          <div class="row">
-            <input type="text" id="mcName" placeholder="Nick de Minecraft" aria-label="Nick de Minecraft"
-              style="flex:1;min-width:120px;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)">
+          <div id="mcImport" class="stack" hidden>
+            <div class="row">
+              <input type="text" id="mcName" placeholder="Nick de Minecraft" aria-label="Nick de Minecraft"
+                style="flex:1;min-width:120px;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)">
+            </div>
+            <div class="row">
+              <button id="mcBtn">Solo la cara</button>
+              <button id="mcBodyBtn" class="primary">Cuerpo entero</button>
+            </div>
+            <div class="hint">Trae la skin de ese jugador y monta su figura con su ropa y su cara (16×8×32 cubos).</div>
           </div>
-          <div class="row">
-            <button id="mcBtn">Solo la cara</button>
-            <button id="mcBodyBtn" class="primary">Cuerpo entero</button>
-          </div>
-          <div class="hint">Trae la skin de ese jugador y monta su figura con su ropa y su cara (16×8×32 cubos).</div>
         </div>
       </div>
 
@@ -4089,6 +4091,7 @@ function buildCatChips() {
 }
 
 function buildExamples() {
+  el('mcImport').hidden = curCat !== 'mine'; // el nick de Minecraft solo con su categoría
   const box = el('examples');
   box.innerHTML = '';
   EXAMPLES.forEach(ex => {
