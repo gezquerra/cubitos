@@ -246,6 +246,7 @@
             <input type="number" id="depth" min="1" max="10" value="3"> cubos
           </label>
           <label class="row"><input type="checkbox" id="relief"> Relieve 3D con IA (profundidad)</label>
+          <label class="row"><input type="checkbox" id="cutbg"> Quitar el fondo (lo más lejano)</label>
           <div class="hint" id="depthStatus">Con relieve, el grosor de cada zona depende de la profundidad estimada en la foto (espalda plana, el frente sobresale; máximo = el grosor). El modelo (~50 MB) se descarga una vez y todo se procesa en tu navegador: la foto no sale de tu equipo.</div>
           <label class="row"><input type="checkbox" id="dither"> Tramado (fotos con degradados)</label>
           <label class="row"><input type="checkbox" id="stockBias" checked> Favorecer colores de los que tengo cubos</label>
@@ -538,15 +539,28 @@ async function quantizeImageInner() {
   // extrusión: la fila de abajo de la imagen es la capa 0
   // con relieve, la espalda (y = fondo-1) es plana y el frente sobresale según la profundidad
   newFigure(gw, depth, gh);
+  let removed = 0, tUsedMin = depth, tUsedMax = 1;
+  const cutbg = el('cutbg').checked;
   for (let z = 0; z < H; z++) {
     const rowY = H - 1 - z;
     for (let x = 0; x < W; x++) {
       const v = img[rowY * W + x];
       if (v === EMPTY) continue;
       let t = D;
-      if (depthGrid) t = 1 + Math.round((depthGrid[rowY * gw + x] - dmin) / (dmax - dmin) * (D - 1));
+      if (depthGrid) {
+        const norm = (depthGrid[rowY * gw + x] - dmin) / (dmax - dmin);
+        if (cutbg && norm < 0.28) { removed++; continue; } // lo más lejano = fondo
+        t = 1 + Math.round(norm * (D - 1));
+        if (t < tUsedMin) tUsedMin = t;
+        if (t > tUsedMax) tUsedMax = t;
+      }
       for (let y = D - t; y < D; y++) vox[z][y * W + x] = v;
     }
+  }
+  if (depthGrid) {
+    el('depthStatus').textContent = 'Relieve aplicado: el grosor varía de ' + tUsedMin + ' a ' + tUsedMax +
+      ' cubos' + (removed ? ' · fondo recortado (' + removed + ' celdas)' : '') +
+      ' — gira la vista 3D para verlo.';
   }
   // quitar capas superiores vacías
   while (H > 1 && vox[H - 1].every(v => v === EMPTY)) { vox.pop(); H--; }
@@ -1334,6 +1348,8 @@ el('size').addEventListener('input', () => {
 el('depth').addEventListener('change', () => { if (origImage) quantizeImage(); });
 el('relief').addEventListener('change', async () => {
   if (el('relief').checked) {
+    // con poco grosor el relieve apenas se aprecia: proponer un rango donde luzca
+    if ((el('depth').value | 0) < 5) el('depth').value = 8;
     try {
       await ensureDepthModel(); // empieza la descarga ya, aunque no haya foto aún
     } catch (e) {
@@ -1344,6 +1360,7 @@ el('relief').addEventListener('change', async () => {
   }
   if (origImage) quantizeImage();
 });
+el('cutbg').addEventListener('change', () => { if (origImage) quantizeImage(); });
 el('dither').addEventListener('change', () => { if (origImage) quantizeImage(); });
 el('stockBias').addEventListener('change', () => { if (origImage) quantizeImage(); });
 
