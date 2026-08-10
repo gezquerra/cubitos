@@ -1431,12 +1431,12 @@ const CATS = [
 ];
 const EXAMPLES = [
   // ---- básicos ----
-  { name: 'Corazón', cat: 'basic', type: 'extrude', depth: 2, rows: [
+  { name: 'Corazón', cat: 'basic', type: 'inflate', rows: [
     '..RRR....RRR..','.RWWRR..RRRRR.','RWWRRRRRRRRRRR','RRRRRRRRRRRRRR',
     'RRRRRRRRRRRRRR','.RRRRRRRRRRRR.','..RRRRRRRRRR..','...RRRRRRRR...',
     '....RRRRRR....','.....RRRR.....','......RR......',
   ]},
-  { name: 'Flor', cat: 'basic', type: 'extrude', depth: 2, rows: [
+  { name: 'Flor', cat: 'basic', type: 'inflate', rows: [
     '...PPPPP...','..PPPPPPP..','.PPPYYYPPP.','.PPYYYYYPP.','.PPYYYYYPP.',
     '.PPPYYYPPP.','..PPPPPPP..','...PPPPP...','.....V.....','..VV.V.....',
     '...VVV.....','.....V.....',
@@ -1454,148 +1454,148 @@ const EXAMPLES = [
     ['.......', '.......', '..DDD..', '..DDD..', '..DDD..', '.......', '.......'],
     ['.......', '.......', '.......', '...D...', '.......', '.......', '.......'],
   ]},
-  { name: 'Casa', cat: 'basic', type: 'extrude', depth: 3, rows: [
+  { name: 'Casa', cat: 'basic', type: 'extrude', depth: 8, rows: [
     '......R......','.....RRR.....','....RRRRR....','...RRRRRRR...',
     '..RRRRRRRRR..','.RRRRRRRRRRR.','.TTTTTTTTTTT.','.TAATTTTTAAT.',
     '.TAATTTTTAAT.','.TTTTTBBTTTT.','.TTTTTBBTTTT.','.TTTTTBBTTTT.',
   ]},
   // ---- minecraft ----
-  { name: 'Creeper', cat: 'mine', type: 'extrude', depth: 2, rows: [
+  { name: 'Creeper', cat: 'mine', type: 'cube', fill: 'V', rows: [
     'VVVVVVVV','VVVVVVVV','VNNVVNNV','VNNVVNNV','VVVNNVVV','VVNNNNVV','VVNNNNVV','VVNVVNVV',
   ]},
-  { name: 'TNT', cat: 'mine', type: 'extrude', depth: 3, rows: [
+  { name: 'TNT', cat: 'mine', type: 'extrude', depth: 8, rows: [
     'RRRRRRRR','RRRRRRRR','RRRRRRRR','WWWWWWWW','WWWNNWWW','WWWWWWWW','RRRRRRRR','RRRRRRRR',
   ]},
-  { name: 'Espada', cat: 'mine', type: 'extrude', depth: 2, rows: [
+  { name: 'Espada', cat: 'mine', type: 'inflate', rows: [
     '....AA....','....AA....','....AA....','....AA....','....AA....','....AA....',
     '.DDDDDDDD.','....TT....','....TT....',
   ]},
-  { name: 'Pico', cat: 'mine', type: 'extrude', depth: 2, rows: [
+  { name: 'Pico', cat: 'mine', type: 'inflate', rows: [
     'DDDDDDDDD','D...T...D','....T....','....T....','....T....','....T....',
   ]},
-  { name: 'Zombi', cat: 'mine', type: 'extrude', depth: 2, rows: [
+  { name: 'Zombi', cat: 'mine', type: 'cube', fill: 'V', rows: [
     'VVVVVVVV','VVVVVVVV','VNVVVVNV','VVVVVVVV','VVNNNNVV','VVVVVVVV','VVVVVVVV','VVVVVVVV',
   ]},
-  { name: 'Slime', cat: 'mine', type: 'extrude', depth: 2, rows: [
+  { name: 'Slime', cat: 'mine', type: 'inflate', rows: [
     '.VVVVVV.','VVVVVVVV','VVNVVNVV','VVVVVVVV','VVVNNVVV','VVVVVVVV','VVVVVVVV','.VVVVVV.',
   ]},
-  { name: 'Antorcha', cat: 'mine', type: 'extrude', depth: 2, rows: [
+  { name: 'Antorcha', cat: 'mine', type: 'inflate', rows: [
     '...YY...','...OO...','...TT...','...TT...','...TT...','...TT...',
   ]},
-  { name: 'Cerdo', cat: 'mine', type: 'extrude', depth: 2, rows: [
+  { name: 'Cerdo', cat: 'mine', type: 'cube', fill: 'P', rows: [
     'PPPPPPPP','PPPPPPPP','PNPPPPNP','PPPPPPPP','PPNPPNPP','PPPPPPPP','PPPPPPPP','PPPPPPPP',
   ]},
-  { name: 'Oveja', cat: 'mine', type: 'extrude', depth: 2, rows: [
+  { name: 'Oveja', cat: 'mine', type: 'cube', fill: 'W', rows: [
     'WWWWWWWW','WWWWWWWW','WNWWWWNW','WWWWWWWW','WWPPPPWW','WWPPPPWW','WWWWWWWW','WWWWWWWW',
   ]},
   // ---- dragon ball ----
-  { name: 'Esfera 4★', cat: 'db', type: 'extrude', depth: 3, rows: [
+  { name: 'Esfera 4★', cat: 'db', type: 'inflate', rows: [
     '...OOOO...','..OOOOOO..','.OOOOOOOO.','OOOROOROOO','OOOOOOOOOO',
     'OOOOOOOOOO','OOOROOROOO','.OOOOOOOO.','..OOOOOO..','...OOOO...',
   ]},
-  { name: 'Goku', cat: 'db', type: 'extrude', depth: 2, rows: [
+  { name: 'Goku', cat: 'db', type: 'inflate', rows: [
     '.N.N.N.N..','.NNNNNNN..','.NNNNNNN..','.TTTTTTT..','.TNTTTNT..','.TTTTTTT..',
     '.OOOOOOO..','.OOOOOOO..','.AAAAAAA..','.OOOOOOO..','.OO...OO..','.AA...AA..',
   ]},
-  { name: 'Nube Kinton', cat: 'db', type: 'extrude', depth: 2, rows: [
+  { name: 'Nube Kinton', cat: 'db', type: 'inflate', rows: [
     '..OO..OO..','.OOOOOOOO.','OOOOOOOOOO','.OOOOOOOO.',
   ]},
-  { name: 'Cápsula', cat: 'db', type: 'extrude', depth: 2, rows: [
+  { name: 'Cápsula', cat: 'db', type: 'inflate', rows: [
     '.YYYY.','YYYYYY','YYYYYY','WWWWWW','WWWWWW','.WWWW.',
   ]},
-  { name: 'Radar', cat: 'db', type: 'extrude', depth: 2, rows: [
+  { name: 'Radar', cat: 'db', type: 'inflate', rows: [
     '.VVVVVV.','VVVVVVVV','VVRVVVVV','VVVVVVVV','VVVVVRVV','VVVVVVVV','VRVVVVVV','.VVVVVV.',
   ]},
   // ---- superhéroes ----
-  { name: 'Escudo', cat: 'heroes', type: 'extrude', depth: 2, rows: [
+  { name: 'Escudo', cat: 'heroes', type: 'inflate', rows: [
     '...RRRRR...','.RRWWWWWRR.','.RWWRRRWWR.','RRWRRARRWRR','RRWRAAARWRR',
     'RRWRAWARWRR','RRWRAAARWRR','RRWRRARRWRR','.RWWRRRWWR.','.RRWWWWWRR.','...RRRRR...',
   ]},
-  { name: 'Murciélago', cat: 'heroes', type: 'extrude', depth: 2, rows: [
+  { name: 'Murciélago', cat: 'heroes', type: 'inflate', rows: [
     '...YYYYYY...','.YYYYYYYYYY.','YYYYNYYNYYYY','YYNNNNNNNNYY',
     'YNNNNNNNNNNY','.YYNNNNNNYY.','...YYYYYY...',
   ]},
-  { name: 'Arácnido', cat: 'heroes', type: 'extrude', depth: 2, rows: [
+  { name: 'Arácnido', cat: 'heroes', type: 'inflate', rows: [
     '..RRRRRR..','.RRRRRRRR.','RRRRRRRRRR','RWWWRRWWWR','RRWWRRWWRR',
     'RRRRRRRRRR','RRRRRRRRRR','.RRRRRRRR.','..RRRRRR..',
   ]},
-  { name: 'Hombre de Hierro', cat: 'heroes', type: 'extrude', depth: 2, rows: [
+  { name: 'Hombre de Hierro', cat: 'heroes', type: 'inflate', rows: [
     '..RRRRRR..','.RRRRRRRR.','.RDDDDDDR.','.RDDDDDDR.','RRDWDDWDRR',
     '.RDDDDDDR.','.RDDDDDDR.','.RRDDDDRR.','..RRRRRR..',
   ]},
-  { name: 'Súper escudo', cat: 'heroes', type: 'extrude', depth: 2, rows: [
+  { name: 'Súper escudo', cat: 'heroes', type: 'inflate', rows: [
     'RRRRRRRRRRR','RYYYYYYYYYR','.RYYYYYYYR.','..RYYYYYR..','...RYYYR...','....RYR....','.....R.....',
   ]},
-  { name: 'Martillo', cat: 'heroes', type: 'extrude', depth: 3, rows: [
+  { name: 'Martillo', cat: 'heroes', type: 'inflate', rows: [
     '.GGGGGGG.','.GGGGGGG.','.GGGGGGG.','....T....','....T....','....T....','....T....',
   ]},
   // ---- señor de los anillos ----
-  { name: 'Anillo Único', cat: 'lotr', type: 'extrude', depth: 2, rows: [
+  { name: 'Anillo Único', cat: 'lotr', type: 'inflate', rows: [
     '...DDDD...','..DDDDDD..','.DDD..DDD.','.DD....DD.','.DD....DD.',
     '.DD....DD.','.DDD..DDD.','..DDDDDD..','...DDDD...',
   ]},
-  { name: 'Ojo de fuego', cat: 'lotr', type: 'extrude', depth: 2, rows: [
+  { name: 'Ojo de fuego', cat: 'lotr', type: 'inflate', rows: [
     '...OOOO...','.OOONNOOO.','OOOONNOOOO','OOOONNOOOO','.OOONNOOO.','...OOOO...',
   ]},
-  { name: 'Puerta hobbit', cat: 'lotr', type: 'extrude', depth: 2, rows: [
+  { name: 'Puerta hobbit', cat: 'lotr', type: 'inflate', rows: [
     '...VVVV...','..VVVVVV..','.VVVVVVVV.','VVVVVVVVVV','VVVVVVDVVV',
     'VVVVVVVVVV','.VVVVVVVV.','..VVVVVV..','...VVVV...',
   ]},
-  { name: 'Espada élfica', cat: 'lotr', type: 'extrude', depth: 2, rows: [
+  { name: 'Espada élfica', cat: 'lotr', type: 'inflate', rows: [
     '....GG....','....GG....','....GG....','....GG....','....GG....','....GG....',
     '.DDDDDDDD.','....BB....','....BB....',
   ]},
-  { name: 'Hoja de Lórien', cat: 'lotr', type: 'extrude', depth: 2, rows: [
+  { name: 'Hoja de Lórien', cat: 'lotr', type: 'inflate', rows: [
     '....V....','...VVV...','..VVVVV..','.VVVDVVV.','..VVVVV..','...VVV...','....V....',
   ]},
-  { name: 'Sombrero mago', cat: 'lotr', type: 'extrude', depth: 2, rows: [
+  { name: 'Sombrero mago', cat: 'lotr', type: 'inflate', rows: [
     '....GG....','...GGGG...','..GGGGGG..','.GGGGGGGG.','GGGGGGGGGG',
   ]},
   // ---- stranger things ----
-  { name: 'Gofre', cat: 'st', type: 'extrude', depth: 2, rows: [
+  { name: 'Gofre', cat: 'st', type: 'extrude', depth: 4, rows: [
     '.DDDDDDDD.','DDDDDDDDDD','DDBDDBDDBD','DDDDDDDDDD','DDDDDDDDDD',
     'DDBDDBDDBD','DDDDDDDDDD','DDDDDDDDDD','DDBDDBDDBD','.DDDDDDDD.',
   ]},
-  { name: 'Demoflor', cat: 'st', type: 'extrude', depth: 2, rows: [
+  { name: 'Demoflor', cat: 'st', type: 'inflate', rows: [
     '..R.R.R..','.RRRRRRR.','..RNNNR..','.RRNNNRR.','..RRRRR..','...RRR...',
   ]},
-  { name: 'Luces', cat: 'st', type: 'extrude', depth: 2, rows: [
+  { name: 'Luces', cat: 'st', type: 'extrude', depth: 3, rows: [
     'NNNNNNNNNNNN','.R..Y..V..A.','.R..Y..V..A.',
   ]},
-  { name: 'Walkie', cat: 'st', type: 'extrude', depth: 2, rows: [
+  { name: 'Walkie', cat: 'st', type: 'extrude', depth: 4, rows: [
     '.N....','.N....','GGGGGG','GGGGGG','GNGNGG','GGGGGG','GGGGGG',
   ]},
-  { name: 'Once', cat: 'st', type: 'extrude', depth: 2, rows: [
+  { name: 'Once', cat: 'st', type: 'inflate', rows: [
     '.NNNNNN.','TTTTTTTT','TNTTTTNT','TTTTTTTT','TTTTRTTT','TTTTTTTT',
   ]},
   // ---- retro ----
-  { name: 'Invasor', cat: 'retro', type: 'extrude', depth: 2, rows: [
+  { name: 'Invasor', cat: 'retro', type: 'inflate', rows: [
     '...M...M...','...M...M...','..MMMMMMM..','.MM.MMM.MM.','MMMMMMMMMMM',
     'M.MMMMMMM.M','M.MM...MM.M','...MM.MM...',
   ]},
-  { name: 'Seta', cat: 'retro', type: 'extrude', depth: 2, rows: [
+  { name: 'Seta', cat: 'retro', type: 'inflate', rows: [
     '...RRRRRR...','..RRRRRRRR..','.RRWWRRRWWR.','RRRWWRRRWWRR','RRRRRRRRRRRR',
     '.RRRRRRRRRR.','...TTTTTT...','...TTTTTT...','...TTTTTT...','..TTTTTTTT..',
   ]},
-  { name: 'Comecocos', cat: 'retro', type: 'extrude', depth: 2, rows: [
+  { name: 'Comecocos', cat: 'retro', type: 'inflate', rows: [
     '...YYYY...','..YYYYYY..','.YYYYYY...','.YYYYY....','.YYYY.....',
     '.YYYYY....','.YYYYYY...','..YYYYYY..','...YYYY...',
   ]},
-  { name: 'Fantasma', cat: 'retro', type: 'extrude', depth: 2, rows: [
+  { name: 'Fantasma', cat: 'retro', type: 'inflate', rows: [
     '..OOOO..','.OOOOOO.','OWWOOWWO','OWAOOWAO','OOOOOOOO','OOOOOOOO','OO.OO.OO',
   ]},
-  { name: 'Estrella', cat: 'retro', type: 'extrude', depth: 2, rows: [
+  { name: 'Estrella', cat: 'retro', type: 'inflate', rows: [
     '....Y....','...YYY...','YYYYYYYYY','.YYYYYYY.','..YYYYY..','.YY...YY.','YY.....YY',
   ]},
-  { name: 'Pieza T', cat: 'retro', type: 'extrude', depth: 2, rows: [
+  { name: 'Pieza T', cat: 'retro', type: 'extrude', depth: 6, rows: [
     'MMMMMM','MMMMMM','..MM..','..MM..',
   ]},
-  { name: 'Consola', cat: 'retro', type: 'extrude', depth: 2, rows: [
+  { name: 'Consola', cat: 'retro', type: 'extrude', depth: 5, rows: [
     'GGGGGGGG','GVVVVVVG','GVVVVVVG','GVVVVVVG','GGGGGGGG','GNGGGRGG','GGGGGGYG','GGGGGGGG',
   ]},
 
   // ---- criaturas CC0 (Tiny Creatures, Clint Bellanger, dominio público) ----
-  { name: "Zombi", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Zombi", cat: 'dungeon', type: 'inflate', rows: [
     'BBBBBBBB..',
     'BBBBVBBB..',
     'BBVBVVVV..',
@@ -1610,7 +1610,7 @@ const EXAMPLES = [
     '.BB..BB...',
     '.BB..BB...',
   ]},
-  { name: "Esqueleto", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Esqueleto", cat: 'dungeon', type: 'inflate', rows: [
     '...WWWWWW...',
     '..TWWWWWWT..',
     '..WWNWWWNT..',
@@ -1625,7 +1625,7 @@ const EXAMPLES = [
     '...BB..BB...',
     '...BB..BB...',
   ]},
-  { name: "Diablillo ígneo", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Diablillo ígneo", cat: 'dungeon', type: 'inflate', rows: [
     '....Y...Y...',
     '..YRYYYRYY..',
     '.YYYYYYYYY..',
@@ -1639,7 +1639,7 @@ const EXAMPLES = [
     '.YYYRYRYRYY.',
     '...YYYYYYY..',
   ]},
-  { name: "Ojo vigilante", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Ojo vigilante", cat: 'dungeon', type: 'inflate', rows: [
     '....WWWWWW..',
     '...WWWWWWWW.',
     '..WWWWAAAAWW',
@@ -1652,7 +1652,7 @@ const EXAMPLES = [
     '...RRRWRWR..',
     '..RR.RR.....',
   ]},
-  { name: "Mano errante", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Mano errante", cat: 'dungeon', type: 'inflate', rows: [
     '....GW......',
     '..GWGW.GW...',
     '..GWGW.GW...',
@@ -1668,7 +1668,7 @@ const EXAMPLES = [
     '.GGWWWWGG...',
     '.NGGWGWGN...',
   ]},
-  { name: "Dríade", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Dríade", cat: 'dungeon', type: 'inflate', rows: [
     '...VV..VV...',
     '...VVVVVV.VV',
     'VVVVVVVVVVV.',
@@ -1684,7 +1684,7 @@ const EXAMPLES = [
     '...BBBBBB...',
     '..BBBBBBB...',
   ]},
-  { name: "Planta carnívora", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Planta carnívora", cat: 'dungeon', type: 'inflate', rows: [
     '.V..V.......',
     '.VVVV.V.....',
     'VRRRVVV.V...',
@@ -1700,7 +1700,7 @@ const EXAMPLES = [
     '..VVVV......',
     '...VVV......',
   ]},
-  { name: "Gnomo", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Gnomo", cat: 'dungeon', type: 'inflate', rows: [
     '..VVVVVVVV..',
     '..VVVVVVVV..',
     '..VVVVVVVV..',
@@ -1716,7 +1716,7 @@ const EXAMPLES = [
     'TT.NNNNNN.TT',
     '...VV..VV...',
   ]},
-  { name: "Goblin", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Goblin", cat: 'dungeon', type: 'inflate', rows: [
     'VVV......VVV',
     '.VVV....VVV.',
     '.VVVVVVVVVV.',
@@ -1729,7 +1729,7 @@ const EXAMPLES = [
     '...BB..BB...',
     '...BB..BB...',
   ]},
-  { name: "Orco", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Orco", cat: 'dungeon', type: 'inflate', rows: [
     '...VVVVVVV..',
     'VVVVVVVVVVVV',
     '.VVVNNBBBNV.',
@@ -1745,7 +1745,7 @@ const EXAMPLES = [
     'VV.BB..BB.VV',
     '...BB..BB...',
   ]},
-  { name: "Hada", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Hada", cat: 'dungeon', type: 'inflate', rows: [
     'WW.B.BB...WW',
     'WWWBBBBB.WWW',
     'GWWBBTTBWWWG',
@@ -1759,7 +1759,7 @@ const EXAMPLES = [
     'WG...T....GW',
     '.....T......',
   ]},
-  { name: "Hombre seta", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Hombre seta", cat: 'dungeon', type: 'inflate', rows: [
     '....RRRR....',
     '..WWRRRRWW..',
     '..WWRRRRWW..',
@@ -1773,7 +1773,7 @@ const EXAMPLES = [
     '..BTTTTTTB..',
     '..BBTTTTBB..',
   ]},
-  { name: "Ogro", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Ogro", cat: 'dungeon', type: 'inflate', rows: [
     '...TTTTTT...',
     '..TTTTTTTT..',
     '..TTNTTNTT..',
@@ -1789,7 +1789,7 @@ const EXAMPLES = [
     'TTBBBBBBBBTT',
     'TT.TT..TT.TT',
   ]},
-  { name: "Wendigo", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Wendigo", cat: 'dungeon', type: 'inflate', rows: [
     'T..........T',
     'T.T.T..T.T.T',
     'BTTTT..TTTTB',
@@ -1805,7 +1805,7 @@ const EXAMPLES = [
     'NN.BB..BB.NN',
     'NN.NN..NN.NN',
   ]},
-  { name: "Caballero", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Caballero", cat: 'dungeon', type: 'inflate', rows: [
     '...GWWWWWW..',
     '...NGWWWWG..',
     '...NWNNNNW..',
@@ -1821,7 +1821,7 @@ const EXAMPLES = [
     '.VVVVV..NN..',
     '.VVVVV..BB..',
   ]},
-  { name: "Caballero azul", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Caballero azul", cat: 'dungeon', type: 'inflate', rows: [
     '...GWWWWWW..',
     '...NGWWWWG..',
     '...NWNNNNW..',
@@ -1837,7 +1837,7 @@ const EXAMPLES = [
     '.AAAAA..NN..',
     '.AAAAA..BB..',
   ]},
-  { name: "Caballero rojo", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Caballero rojo", cat: 'dungeon', type: 'inflate', rows: [
     '...GWWWWWW..',
     '...NGWWWWG..',
     '...NWNNNNW..',
@@ -1853,7 +1853,7 @@ const EXAMPLES = [
     '.RRRRR..NN..',
     '.RRRRR..BB..',
   ]},
-  { name: "Ninja", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Ninja", cat: 'dungeon', type: 'inflate', rows: [
     '...NNNNNN...',
     '..NNNNNNNN..',
     '...NNNNGGNN.',
@@ -1869,7 +1869,7 @@ const EXAMPLES = [
     '..NN.NN.NN.N',
     '..N..N..N...',
   ]},
-  { name: "Minotauro", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Minotauro", cat: 'dungeon', type: 'inflate', rows: [
     '.W........W.',
     '.TTTBBBBTTT.',
     '.TTTBBBBTTT.',
@@ -1885,7 +1885,7 @@ const EXAMPLES = [
     '...BB..BB...',
     '...NN..NN...',
   ]},
-  { name: "Huargo", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Huargo", cat: 'dungeon', type: 'inflate', rows: [
     '...WW....WW.',
     '...WNGGGGNW.',
     '...GWWGGWWG.',
@@ -1900,7 +1900,7 @@ const EXAMPLES = [
     'GG.NGG..GG..',
     '....WW..WW..',
   ]},
-  { name: "Huargo blanco", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Huargo blanco", cat: 'dungeon', type: 'inflate', rows: [
     '..WW....WW..',
     '..WNWGGWNW..',
     '..GWWGGWWG..',
@@ -1916,7 +1916,7 @@ const EXAMPLES = [
     '...NN..NN...',
     '...GG..GG...',
   ]},
-  { name: "Kobold", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Kobold", cat: 'dungeon', type: 'inflate', rows: [
     '...BTVVVB...',
     '..VTVTVVVV..',
     '..VVTVVVVV..',
@@ -1932,7 +1932,7 @@ const EXAMPLES = [
     '...VVVVVV...',
     '...VV..VV...',
   ]},
-  { name: "Tritón", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Tritón", cat: 'dungeon', type: 'inflate', rows: [
     '....BWAAAB..',
     '...AWAWAAAA.',
     '...AAWAAAAA.',
@@ -1948,7 +1948,7 @@ const EXAMPLES = [
     '.VVVVVVVVV..',
     '..VVVVVVVV..',
   ]},
-  { name: "Sirena", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Sirena", cat: 'dungeon', type: 'inflate', rows: [
     '....BYRRRB..',
     '...RYRYRRRR.',
     '...RRYRRRRR.',
@@ -1964,7 +1964,7 @@ const EXAMPLES = [
     '.WGGGGGWWG..',
     '..WGGGWWGG..',
   ]},
-  { name: "Elemental de fuego", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Elemental de fuego", cat: 'dungeon', type: 'inflate', rows: [
     '...RYYYYYR..',
     '..YRRYYYRR..',
     '..YRRYYYRR..',
@@ -1980,7 +1980,7 @@ const EXAMPLES = [
     'RR.RTT.TT...',
     'RRR.RR.RR...',
   ]},
-  { name: "Dragón blanco", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Dragón blanco", cat: 'dungeon', type: 'inflate', rows: [
     '....WW..W...',
     '.....WWWWW..',
     '......WWNWW.',
@@ -1996,7 +1996,7 @@ const EXAMPLES = [
     '.WWNNNWWN...',
     '.WWWNNWWWN..',
   ]},
-  { name: "Dragón azul", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Dragón azul", cat: 'dungeon', type: 'inflate', rows: [
     '....WW..W...',
     '.....WWAAW..',
     '......AANAA.',
@@ -2012,7 +2012,7 @@ const EXAMPLES = [
     '.AANNNAAN...',
     '.AAWNNAAWN..',
   ]},
-  { name: "Dragón gris", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Dragón gris", cat: 'dungeon', type: 'inflate', rows: [
     '....WW..W...',
     '.....WWNNW..',
     '......NNNNN.',
@@ -2028,7 +2028,7 @@ const EXAMPLES = [
     '.NN...NN....',
     '.NNW..NNW...',
   ]},
-  { name: "Dragón rojo", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Dragón rojo", cat: 'dungeon', type: 'inflate', rows: [
     '....WW..W...',
     '.....WWRRW..',
     '......RRNRR.',
@@ -2044,7 +2044,7 @@ const EXAMPLES = [
     '.RRNNNRRN...',
     '.RRWNNRRWN..',
   ]},
-  { name: "Dragón verde", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Dragón verde", cat: 'dungeon', type: 'inflate', rows: [
     '....WW..W...',
     '.....WWVVW..',
     '......VVNVV.',
@@ -2060,7 +2060,7 @@ const EXAMPLES = [
     '.VVNNNVVN...',
     '.VVWNNVVWN..',
   ]},
-  { name: "Ángel", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Ángel", cat: 'dungeon', type: 'inflate', rows: [
     '.....YY.....',
     '...BYBBYB...',
     '..BBBYYBBB..',
@@ -2076,7 +2076,7 @@ const EXAMPLES = [
     '...WWWWWW...',
     '...TT..TT...',
   ]},
-  { name: "Demonio", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Demonio", cat: 'dungeon', type: 'inflate', rows: [
     'R..........R',
     'R..........R',
     'RRRRR..RRRRR',
@@ -2092,7 +2092,7 @@ const EXAMPLES = [
     '.R.RR..RR...',
     'RR.RR..RR...',
   ]},
-  { name: "Serpiente", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Serpiente", cat: 'dungeon', type: 'inflate', rows: [
     '......VVVV..',
     '.....VVVVVV.',
     '.....VVVNVVV',
@@ -2107,7 +2107,7 @@ const EXAMPLES = [
     '.VVVVVVVVV..',
     '..VVVVVV....',
   ]},
-  { name: "Troll", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Troll", cat: 'dungeon', type: 'inflate', rows: [
     '.....BB.....',
     '....VVBV....',
     '..BVVVVVVB..',
@@ -2123,7 +2123,7 @@ const EXAMPLES = [
     'VVBBBBBBBBVV',
     'VV.VV..VV.VV',
   ]},
-  { name: "Yeti", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Yeti", cat: 'dungeon', type: 'inflate', rows: [
     '...WWWWWW...',
     '..WWWWWWWW..',
     '..WWAAAAWW..',
@@ -2139,7 +2139,7 @@ const EXAMPLES = [
     'WW.GG..GG.WW',
     '...WW..WW...',
   ]},
-  { name: "Bigfoot", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Bigfoot", cat: 'dungeon', type: 'inflate', rows: [
     '...TTBBTT...',
     '..BTTTTTTB..',
     '..BTBBBBTB..',
@@ -2155,7 +2155,7 @@ const EXAMPLES = [
     'BB.BB..BB.BB',
     '...BB..BB...',
   ]},
-  { name: "Espíritu de fuego", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Espíritu de fuego", cat: 'dungeon', type: 'inflate', rows: [
     '.....Y..R...',
     '....YYRRYYR.',
     '...RYYRYYR..',
@@ -2171,7 +2171,7 @@ const EXAMPLES = [
     '...YYYRRYY..',
     '...YYYRRYY..',
   ]},
-  { name: "Elemental de agua", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Elemental de agua", cat: 'dungeon', type: 'inflate', rows: [
     '....AWWWW.W.',
     '.AWWWWWWWWA.',
     '.WWANNWWWWWW',
@@ -2187,7 +2187,7 @@ const EXAMPLES = [
     '...AAANNAA..',
     '...AAANNAA..',
   ]},
-  { name: "Elemental de aire", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Elemental de aire", cat: 'dungeon', type: 'inflate', rows: [
     '..WWWWWWWW..',
     '.WWWGGGWWWW.',
     'WWWGGGGGGWWW',
@@ -2203,7 +2203,7 @@ const EXAMPLES = [
     '....WWGWG...',
     '....WGGW....',
   ]},
-  { name: "Elemental de hielo", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Elemental de hielo", cat: 'dungeon', type: 'inflate', rows: [
     '......WWWW..',
     '....WWWWWW..',
     '...WWWWWWW..',
@@ -2219,7 +2219,7 @@ const EXAMPLES = [
     '...WWWAAWW..',
     '...WWWAAWW..',
   ]},
-  { name: "Caballo", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Caballo", cat: 'animal', type: 'inflate', rows: [
     '........BBBB',
     '.......BBBWB',
     '......BBNBW.',
@@ -2233,7 +2233,7 @@ const EXAMPLES = [
     '..BB..BB..NN',
     '..NN..NN....',
   ]},
-  { name: "Unicornio", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Unicornio", cat: 'dungeon', type: 'inflate', rows: [
     '..........Y.',
     '........WNRW',
     '.......NWWRW',
@@ -2248,7 +2248,7 @@ const EXAMPLES = [
     '..WW..WW..NN',
     '..NN..NN....',
   ]},
-  { name: "Pegaso", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Pegaso", cat: 'dungeon', type: 'inflate', rows: [
     'WWWW...GGG..',
     '.GWWW.GNN...',
     '.GWWW.GNWNNW',
@@ -2264,7 +2264,7 @@ const EXAMPLES = [
     '..WW..WW..NN',
     '..NN..NN....',
   ]},
-  { name: "Toro dorado", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Toro dorado", cat: 'dungeon', type: 'inflate', rows: [
     '........Y..Y',
     '.......YNYYN',
     '.....Y.YNNGN',
@@ -2279,7 +2279,7 @@ const EXAMPLES = [
     '..NN..NN..GG',
     '..GG..GG....',
   ]},
-  { name: "Slime azul", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Slime azul", cat: 'dungeon', type: 'inflate', rows: [
     '..A...',
     '..AA..',
     '.AAWA.',
@@ -2288,7 +2288,7 @@ const EXAMPLES = [
     'NAAAAN',
     '.NNNN.',
   ]},
-  { name: "Pez esmeralda", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Pez esmeralda", cat: 'animal', type: 'inflate', rows: [
     '......V.....',
     '.....VV.....',
     'V..VVVVVVVW.',
@@ -2300,7 +2300,7 @@ const EXAMPLES = [
     '.....VV.....',
     '.....V......',
   ]},
-  { name: "Pez naranja", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Pez naranja", cat: 'animal', type: 'inflate', rows: [
     '......N.....',
     '......NN....',
     'N...NBBBBB..',
@@ -2312,7 +2312,7 @@ const EXAMPLES = [
     '.........N.N',
     '........NN..',
   ]},
-  { name: "Brujo", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Brujo", cat: 'dungeon', type: 'inflate', rows: [
     '...MMMM.....',
     '..MMMMMM....',
     '.MM.MMMMM...',
@@ -2328,7 +2328,7 @@ const EXAMPLES = [
     '.TTBBBBBBTT.',
     '...BBBBBB...',
   ]},
-  { name: "Maga", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Maga", cat: 'dungeon', type: 'inflate', rows: [
     '...BNNNNB...',
     '..BNNNNNNB..',
     '..NNNNNNNN..',
@@ -2344,7 +2344,7 @@ const EXAMPLES = [
     '...T...T....',
     '..BTW.BTW...',
   ]},
-  { name: "Gárgola", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Gárgola", cat: 'dungeon', type: 'inflate', rows: [
     '.GGG....GGG.',
     'GGGGN..NGGGG',
     'GNNNN..NNNNG',
@@ -2360,7 +2360,7 @@ const EXAMPLES = [
     'GVNGGNNGGNGV',
     'VVNGG..VGNGG',
   ]},
-  { name: "Serpiente marina", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Serpiente marina", cat: 'dungeon', type: 'inflate', rows: [
     '......NNVNN.',
     '...VVVVNVNVV',
     '...VVVVVVVVV',
@@ -2375,7 +2375,7 @@ const EXAMPLES = [
     '.VVVVVVVVV..',
     '..VVVVVV....',
   ]},
-  { name: "Tortuga guerrera", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Tortuga guerrera", cat: 'dungeon', type: 'inflate', rows: [
     '....VVVV....',
     '...VVVVVV...',
     '...VVVNVVV..',
@@ -2390,7 +2390,7 @@ const EXAMPLES = [
     '...NN..NN...',
     '...WW..WW...',
   ]},
-  { name: "Cangrejo", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Cangrejo", cat: 'dungeon', type: 'inflate', rows: [
     '..WW..W.....',
     '...WWRRW....',
     '...RRRNRR...',
@@ -2405,7 +2405,7 @@ const EXAMPLES = [
     '...NN..NN...',
     '...WW..WW...',
   ]},
-  { name: "Slime dorado", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Slime dorado", cat: 'dungeon', type: 'inflate', rows: [
     '....YYYYY...',
     '...YYYYYYY..',
     '..YYYYYYYY..',
@@ -2421,7 +2421,7 @@ const EXAMPLES = [
     '.BBYYYYYYBB.',
     '...BBBBBB...',
   ]},
-  { name: "Zafiro vivo", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Zafiro vivo", cat: 'dungeon', type: 'inflate', rows: [
     '...WWA...',
     '.NAAAAAN.',
     '.AAWWWAA.',
@@ -2432,7 +2432,7 @@ const EXAMPLES = [
     '.AAAAAAA.',
     '..NAAWW..',
   ]},
-  { name: "Rata gigante", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Rata gigante", cat: 'dungeon', type: 'inflate', rows: [
     '..TT.N.TT.',
     '.TBTNNNTBT',
     'NTBNTTTNBT',
@@ -2446,7 +2446,7 @@ const EXAMPLES = [
     'NN.BBN.BB.',
     '...NN..NN.',
   ]},
-  { name: "Mono", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Mono", cat: 'animal', type: 'inflate', rows: [
     '...TT..TT...',
     '...TTBBBB...',
     '....BNBNB...',
@@ -2459,7 +2459,7 @@ const EXAMPLES = [
     '..TTBB.BB...',
     '....BB.BB...',
   ]},
-  { name: "Hombre lobo", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Hombre lobo", cat: 'dungeon', type: 'inflate', rows: [
     '..N......N..',
     '..NN....NN..',
     '..GNNNNNNG..',
@@ -2475,7 +2475,7 @@ const EXAMPLES = [
     '...NN..NN...',
     '...WW..WW...',
   ]},
-  { name: "Gato", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Gato", cat: 'animal', type: 'inflate', rows: [
     '....N.....N.',
     '....NN...NN.',
     '.G..GNNNNNG.',
@@ -2490,7 +2490,7 @@ const EXAMPLES = [
     '.WW.NNB.NN..',
     '....WW..WW..',
   ]},
-  { name: "Momia", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Momia", cat: 'dungeon', type: 'inflate', rows: [
     'NWWWWGGN..',
     'WWGGGWWW..',
     'GGWWWGGG..',
@@ -2505,7 +2505,7 @@ const EXAMPLES = [
     '.GG..GG...',
     '.WW..WW...',
   ]},
-  { name: "Rey liche", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Rey liche", cat: 'dungeon', type: 'inflate', rows: [
     '.......Y....',
     '...Y..YVY.Y.',
     '...YYYYYYYY.',
@@ -2521,7 +2521,7 @@ const EXAMPLES = [
     '..NN.NN.NN.N',
     '..N..N..N...',
   ]},
-  { name: "Espectro", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Espectro", cat: 'dungeon', type: 'inflate', rows: [
     '....VVVVV...',
     '.VVVVVVVVV..',
     '..VVVVVVVVV.',
@@ -2537,7 +2537,7 @@ const EXAMPLES = [
     '..VVVVVV....',
     '.VVVVVVV....',
   ]},
-  { name: "Bruja", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Bruja", cat: 'dungeon', type: 'inflate', rows: [
     '...NNN......',
     '....NNN.....',
     '....GGGG....',
@@ -2552,7 +2552,7 @@ const EXAMPLES = [
     'VVNNNBGBNNVV',
     '.NNNNNNNNNN.',
   ]},
-  { name: "Sátiro", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Sátiro", cat: 'dungeon', type: 'inflate', rows: [
     '..TT.....TT.',
     '.BBTTBBBTTBB',
     '.T.BBBBBBB.T',
@@ -2568,7 +2568,7 @@ const EXAMPLES = [
     '..BBB.BBB...',
     '...NN..NN...',
   ]},
-  { name: "Cocatriz", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Cocatriz", cat: 'dungeon', type: 'inflate', rows: [
     '.....RR.R...',
     '....RRRRBBYY',
     '......RWBYY.',
@@ -2584,7 +2584,7 @@ const EXAMPLES = [
     '...Y..B.....',
     '...YY.BB....',
   ]},
-  { name: "Grifo", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Grifo", cat: 'dungeon', type: 'inflate', rows: [
     'YYYY...BBB..',
     'BYYYY.BBB...',
     '.BYYY.BBWW..',
@@ -2600,7 +2600,7 @@ const EXAMPLES = [
     '.YYB..BYYBB.',
     '.YYYN..YYYNB',
   ]},
-  { name: "Arquera", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Arquera", cat: 'dungeon', type: 'inflate', rows: [
     '....BBBBBB..',
     '...NNNNNNNN.',
     '..BBBYYYYYB.',
@@ -2615,7 +2615,7 @@ const EXAMPLES = [
     'YYYYBYYYYYYB',
     'YYYYBYYYYYYB',
   ]},
-  { name: "Ent", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Ent", cat: 'dungeon', type: 'inflate', rows: [
     '...VVVVVV...',
     '.VVVVVVVVVV.',
     'VVVVVVVVVVVV',
@@ -2631,7 +2631,7 @@ const EXAMPLES = [
     '..BBBBBBBB..',
     '.BBBBBBBBBB.',
   ]},
-  { name: "Búho", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Búho", cat: 'animal', type: 'inflate', rows: [
     '..G.......G.',
     '..WWGNNNGGW.',
     '..NNWGNGWWN.',
@@ -2647,7 +2647,7 @@ const EXAMPLES = [
     'GGNGGNNGGNGG',
     'GGNGG..GGNGG',
   ]},
-  { name: "Kraken", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Kraken", cat: 'dungeon', type: 'inflate', rows: [
     '..NNNNNN.....',
     '.NNVVVNNN....',
     'NNVVVVVVN....',
@@ -2663,7 +2663,7 @@ const EXAMPLES = [
     'VNNNV.NNNVNN.',
     '.NNV..VNN....',
   ]},
-  { name: "Gigante", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Gigante", cat: 'dungeon', type: 'inflate', rows: [
     '...TTTTTT...',
     '..BTTTTTTB..',
     '..BTTTTTTB..',
@@ -2679,7 +2679,7 @@ const EXAMPLES = [
     'TT.BB..BB.TT',
     'TT.TT..TT.TT',
   ]},
-  { name: "Gólem", cat: 'dungeon', type: 'extrude', depth: 2, rows: [
+  { name: "Gólem", cat: 'dungeon', type: 'inflate', rows: [
     '...NWWWWN...',
     '..NWWWWWWN..',
     '..NWWWWWWN..',
@@ -2695,7 +2695,7 @@ const EXAMPLES = [
     'GG.NN..NN.VG',
     'GG.VV..VG.GG',
   ]},
-  { name: "Camello", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Camello", cat: 'animal', type: 'inflate', rows: [
     '........YBY.',
     '........YYY.',
     '....YY..YNYY',
@@ -2711,7 +2711,7 @@ const EXAMPLES = [
     '..YYB.YYBB..',
     '..NNB.NNBB..',
   ]},
-  { name: "Polilla", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Polilla", cat: 'animal', type: 'inflate', rows: [
     'GGGG.....GGG',
     'WWWGG...GGWW',
     'WWWWG...GWWW',
@@ -2725,7 +2725,7 @@ const EXAMPLES = [
     '..NGWGGW....',
     '.NNNYN.Y....',
   ]},
-  { name: "Murciélago", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Murciélago", cat: 'animal', type: 'inflate', rows: [
     'BBBB.....BBB',
     'TTTBB...BBTT',
     'BTTTB...BTTB',
@@ -2739,7 +2739,7 @@ const EXAMPLES = [
     '..BBBBBB....',
     '.BBBYB.Y....',
   ]},
-  { name: "Águila", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Águila", cat: 'animal', type: 'inflate', rows: [
     '....WWWW..',
     '...WWNWYY.',
     '..BWWWWYY.',
@@ -2749,7 +2749,7 @@ const EXAMPLES = [
     'BBBYB.YBBB',
     '.BB....BB.',
   ]},
-  { name: "Abeja", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Abeja", cat: 'animal', type: 'inflate', rows: [
     '.WWW.NN.....',
     '.WWWWNN.....',
     '..WWWWNNG...',
@@ -2762,7 +2762,7 @@ const EXAMPLES = [
     '.G.N.GNGN...',
     '.G.N..G.GN..',
   ]},
-  { name: "Hormiga", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Hormiga", cat: 'animal', type: 'inflate', rows: [
     '..........N.',
     '..........N.',
     '.NNN.....NNN',
@@ -2774,7 +2774,7 @@ const EXAMPLES = [
     'GN.GN..NG...',
     'G..G....G...',
   ]},
-  { name: "Escarabajo", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Escarabajo", cat: 'animal', type: 'inflate', rows: [
     '...BBBBB....',
     '.BBBBBBBBB..',
     'BBBBBBBBBBB.',
@@ -2787,7 +2787,7 @@ const EXAMPLES = [
     '....N..N..N.',
     '....G...G...',
   ]},
-  { name: "Escorpión", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Escorpión", cat: 'animal', type: 'inflate', rows: [
     '....YYYYY...',
     '...YYBBYY...',
     '.BYYBB..YY..',
@@ -2801,7 +2801,7 @@ const EXAMPLES = [
     'YY........YY',
     '.YYY....YYY.',
   ]},
-  { name: "Rana", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Rana", cat: 'animal', type: 'inflate', rows: [
     '..VVVV...',
     '.VV......',
     '.VV......',
@@ -2813,7 +2813,7 @@ const EXAMPLES = [
     '...V...VV',
     '..VV.....',
   ]},
-  { name: "Sapo", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Sapo", cat: 'animal', type: 'inflate', rows: [
     '........VV.',
     '...VVVVVNVV',
     '.VVVVVVVVVV',
@@ -2824,7 +2824,7 @@ const EXAMPLES = [
     'VNVV.VNN...',
     'VVN..VV....',
   ]},
-  { name: "Cocodrilo", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Cocodrilo", cat: 'animal', type: 'inflate', rows: [
     '....VVVVVV..',
     '...VVVVVVVV.',
     '.........VVV',
@@ -2840,7 +2840,7 @@ const EXAMPLES = [
     '.VVVVVVV....',
     'VV.....VV...',
   ]},
-  { name: "Tortuga", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Tortuga", cat: 'animal', type: 'inflate', rows: [
     '..NVVNN.....',
     '.NNNNNNV....',
     'VNVVNNVNN...',
@@ -2851,7 +2851,7 @@ const EXAMPLES = [
     '.VVVVVVNN...',
     '.VVN.VVNN...',
   ]},
-  { name: "Gallina", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Gallina", cat: 'animal', type: 'inflate', rows: [
     'W.....WWW.',
     'WW...WWNWY',
     'WWWWWWWWWR',
@@ -2863,7 +2863,7 @@ const EXAMPLES = [
     '..YNB.....',
     '..YYBB....',
   ]},
-  { name: "Vaca", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Vaca", cat: 'animal', type: 'inflate', rows: [
     '.....B.....B',
     '.....TTWWWTT',
     '.....NNWWWNN',
@@ -2878,7 +2878,7 @@ const EXAMPLES = [
     '.W.G...W.W..',
     '.N.N...N.N..',
   ]},
-  { name: "Cabra", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Cabra", cat: 'animal', type: 'inflate', rows: [
     '.......T..T.',
     '.......T..T.',
     '.......TWWW.',
@@ -2893,7 +2893,7 @@ const EXAMPLES = [
     '.W.G...W.W..',
     '.N.N...N.N..',
   ]},
-  { name: "Oveja lanuda", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Oveja lanuda", cat: 'animal', type: 'inflate', rows: [
     '.......WWWW.',
     '......WNNNNN',
     '..WWWWWWNNN.',
@@ -2906,7 +2906,7 @@ const EXAMPLES = [
     '.N.N...N.N..',
     '.N.N...N.N..',
   ]},
-  { name: "Avestruz", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Avestruz", cat: 'animal', type: 'inflate', rows: [
     '........NNN.',
     '........NNN.',
     '........NGBB',
@@ -2922,7 +2922,7 @@ const EXAMPLES = [
     '..N..N......',
     '..NN.NN.....',
   ]},
-  { name: "Cebra", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Cebra", cat: 'animal', type: 'inflate', rows: [
     '........WNNW',
     '.......NWWWW',
     '......NNNWW.',
@@ -2936,7 +2936,7 @@ const EXAMPLES = [
     '..WW..WW..NN',
     '..NN..NN....',
   ]},
-  { name: "León", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "León", cat: 'animal', type: 'inflate', rows: [
     '......BBBB..',
     '.....BBBBBB.',
     '....BBBBBBBB',
@@ -2951,7 +2951,7 @@ const EXAMPLES = [
     'YYB...BYYBB.',
     'YYYN...YYYNB',
   ]},
-  { name: "Tigre", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Tigre", cat: 'animal', type: 'inflate', rows: [
     '.....Y....Y.',
     '.....YWYBYW.',
     '....BYNYBYNB',
@@ -2966,7 +2966,7 @@ const EXAMPLES = [
     'YYB...BYYBB.',
     'YYYN...YYYNB',
   ]},
-  { name: "Elefante", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Elefante", cat: 'animal', type: 'inflate', rows: [
     '......GGGGG.',
     '.....GGGGGGG',
     '....GGGGGGGG',
@@ -2982,7 +2982,7 @@ const EXAMPLES = [
     'GGGN.GGGN.GG',
     'GGWN.GGWN...',
   ]},
-  { name: "Jirafa", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Jirafa", cat: 'animal', type: 'inflate', rows: [
     '......Y.Y.',
     '......YYY.',
     '.....YYNYY',
@@ -2998,7 +2998,7 @@ const EXAMPLES = [
     'B.B..Y.Y..',
     'Y.B..Y.Y..',
   ]},
-  { name: "Jabalí", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Jabalí", cat: 'animal', type: 'inflate', rows: [
     '....BBB.BB....',
     '...BBBBBBB....',
     '...BBBBBBB....',
@@ -3011,7 +3011,7 @@ const EXAMPLES = [
     'BB.BBB.BB.....',
     'NN.NNB.NN.....',
   ]},
-  { name: "Ciervo", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Ciervo", cat: 'animal', type: 'inflate', rows: [
     '...T.B.T.T.T',
     '...BTTTT.TTB',
     '.......T.T..',
@@ -3027,7 +3027,7 @@ const EXAMPLES = [
     'B.N....B.B..',
     'N.N....N.N..',
   ]},
-  { name: "Oso pardo", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Oso pardo", cat: 'animal', type: 'inflate', rows: [
     '...BB....BB.',
     '...BBBBBBBB.',
     '...BBBBBBBBB',
@@ -3043,7 +3043,7 @@ const EXAMPLES = [
     '.BBBBBBBBBB.',
     '.BB..BBB.BB.',
   ]},
-  { name: "Oso polar", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Oso polar", cat: 'animal', type: 'inflate', rows: [
     '...WW....WW.',
     '...WWWWWWWW.',
     '...WWWWWWWWW',
@@ -3059,7 +3059,7 @@ const EXAMPLES = [
     '.WWWWWWWWWW.',
     '.WW..WWW.WW.',
   ]},
-  { name: "Gorila", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Gorila", cat: 'animal', type: 'inflate', rows: [
     '......NNN...',
     '.....NNNNN..',
     '.....NNGGGG.',
@@ -3075,7 +3075,7 @@ const EXAMPLES = [
     'NNN.NGGB.NGG',
     'NNN.GGGB.GGG',
   ]},
-  { name: "Perro", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Perro", cat: 'animal', type: 'inflate', rows: [
     '....TT...TT.',
     '....WBTTTBW.',
     '....BTTTTTB.',
@@ -3089,7 +3089,7 @@ const EXAMPLES = [
     '.W.B.T..T...',
     '.....W..W...',
   ]},
-  { name: "Rinoceronte", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Rinoceronte", cat: 'animal', type: 'inflate', rows: [
     '....GGGN....',
     '...GGGGGN..G',
     '...GGGGGNNGG',
@@ -3105,7 +3105,7 @@ const EXAMPLES = [
     '.GG..GG.GG..',
     '.GG..GG.GG..',
   ]},
-  { name: "Hipopótamo", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Hipopótamo", cat: 'animal', type: 'inflate', rows: [
     '...NNNGNNG..',
     '..NNGGGGGGG.',
     '.NGGGNGGGG..',
@@ -3120,7 +3120,7 @@ const EXAMPLES = [
     '.GG..GG.GG..',
     '.GG..GG.GG..',
   ]},
-  { name: "Tiburón", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Tiburón", cat: 'animal', type: 'inflate', rows: [
     '.....NNNNNN.',
     '...NNNNNNNNN',
     'NNNNNNNNNNNN',
@@ -3134,7 +3134,7 @@ const EXAMPLES = [
     '.NNWWNNN....',
     '..NNN.NNN...',
   ]},
-  { name: "Ardilla", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Ardilla", cat: 'animal', type: 'inflate', rows: [
     '.TT......',
     'TBBB.B..B',
     'TBBB.BBBB',
@@ -3146,7 +3146,7 @@ const EXAMPLES = [
     '.BBBBTT..',
     '..BBBTB..',
   ]},
-  { name: "León marino", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "León marino", cat: 'animal', type: 'inflate', rows: [
     '.......TBBB.',
     '.......BBNBN',
     '.......BBTTT',
@@ -3157,7 +3157,7 @@ const EXAMPLES = [
     '.BBBBBBBTB..',
     'BBBTTTTBTB..',
   ]},
-  { name: "Fénec", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Fénec", cat: 'animal', type: 'inflate', rows: [
     '....BB...B.',
     '....BTB.BT.',
     '....BTTBBT.',
@@ -3171,7 +3171,7 @@ const EXAMPLES = [
     '.BBBBBBBB..',
     'TBBBBBBBB..',
   ]},
-  { name: "Mapache", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Mapache", cat: 'animal', type: 'inflate', rows: [
     '.....G....G.',
     '.....NGGGGN.',
     '.....GWWGWW.',
@@ -3184,7 +3184,7 @@ const EXAMPLES = [
     '.NNNNNGGGG..',
     '..NNGNGNNG..',
   ]},
-  { name: "Tejón", cat: 'animal', type: 'extrude', depth: 2, rows: [
+  { name: "Tejón", cat: 'animal', type: 'inflate', rows: [
     '......G..G..',
     '......NNWWG.',
     '.....NNNNNW.',
@@ -3735,40 +3735,30 @@ const EXAMPLES = [
 // el panel de ajustes solo aplica a fotos importadas
 function updatePhotoPanel() { el('panelPhoto').hidden = !origImage; }
 
-function loadExample(ex) {
-  origImage = null;
-  updatePhotoPanel();
-  if (ex.type === 'extrude') {
-    const w = ex.rows[0].length, h = ex.rows.length, d = ex.depth;
-    newFigure(w, d, h);
+// construye el modelo 3D de una figura del catálogo según su tipo
+function buildExampleVoxels(ex) {
+  if (ex.type === 'layers') {
+    const w = ex.layers[0][0].length, d = ex.layers[0].length, h = ex.layers.length;
+    const layers = Array.from({ length: h }, () => new Int16Array(w * d).fill(EMPTY));
+    ex.layers.forEach((layer, z) => layer.forEach((row, y) => {
+      for (let x = 0; x < w; x++) if (row[x] in CHAR) layers[z][y * w + x] = CHAR[row[x]];
+    }));
+    return { w, d, h, layers };
+  }
+  const w = ex.rows[0].length, h = ex.rows.length;
+  if (ex.type === 'cube') {
+    // cabeza cúbica estilo Minecraft: bloque macizo con la cara pintada en el frente
+    const d = w;
+    const layers = Array.from({ length: h }, () => new Int16Array(w * d).fill(CHAR[ex.fill]));
     for (let z = 0; z < h; z++) {
       const row = ex.rows[h - 1 - z];
-      for (let x = 0; x < w; x++) {
-        const ch = row[x];
-        if (!(ch in CHAR)) continue;
-        for (let y = 0; y < d; y++) vox[z][y * w + x] = CHAR[ch];
-      }
+      for (let x = 0; x < w; x++) if (row[x] in CHAR) layers[z][x] = CHAR[row[x]];
     }
-  } else {
-    const w = ex.layers[0][0].length, d = ex.layers[0].length, h = ex.layers.length;
-    newFigure(w, d, h);
-    ex.layers.forEach((layer, z) => {
-      layer.forEach((row, y) => {
-        for (let x = 0; x < w; x++) {
-          const ch = row[x];
-          if (ch in CHAR) vox[z][y * w + x] = CHAR[ch];
-        }
-      });
-    });
+    return { w, d, h, layers };
   }
-  undoStack.length = 0;
-  renderAll();
-}
-
-// miniaturas isométricas para la galería
-function exampleVoxels(ex) {
   if (ex.type === 'extrude') {
-    const w = ex.rows[0].length, h = ex.rows.length, d = ex.depth;
+    // extrusión uniforme: para figuras "de caja" (edificios, bloques, aparatos)
+    const d = ex.depth;
     const layers = Array.from({ length: h }, () => new Int16Array(w * d).fill(EMPTY));
     for (let z = 0; z < h; z++) {
       const row = ex.rows[h - 1 - z];
@@ -3779,13 +3769,57 @@ function exampleVoxels(ex) {
     }
     return { w, d, h, layers };
   }
-  const w = ex.layers[0][0].length, d = ex.layers[0].length, h = ex.layers.length;
+  // inflate: figura "esculpida" — el grosor crece con la distancia al borde de la silueta,
+  // centrado, con lo que ambas caras quedan abombadas y las partes finas siguen finas
+  const maxT = ex.depth || Math.max(4, Math.min(9, Math.round(Math.min(w, h) * 0.55)));
+  const filledAt = (x, y) => x >= 0 && y >= 0 && x < w && y < h && (ex.rows[y][x] in CHAR);
+  const dist = new Int16Array(w * h).fill(-1);
+  const q = [];
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      if (!filledAt(x, y)) continue;
+      if (!filledAt(x + 1, y) || !filledAt(x - 1, y) || !filledAt(x, y + 1) || !filledAt(x, y - 1)) {
+        dist[y * w + x] = 0; q.push([x, y]);
+      }
+    }
+  for (let i = 0; i < q.length; i++) {
+    const [x, y] = q[i];
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (filledAt(nx, ny) && dist[ny * w + nx] < 0) {
+        dist[ny * w + nx] = dist[y * w + x] + 1;
+        q.push([nx, ny]);
+      }
+    }
+  }
+  const d = maxT;
   const layers = Array.from({ length: h }, () => new Int16Array(w * d).fill(EMPTY));
-  ex.layers.forEach((layer, z) => layer.forEach((row, y) => {
-    for (let x = 0; x < w; x++) if (row[x] in CHAR) layers[z][y * w + x] = CHAR[row[x]];
-  }));
+  for (let z = 0; z < h; z++) {
+    const rowY = h - 1 - z;
+    const row = ex.rows[rowY];
+    for (let x = 0; x < w; x++) {
+      if (!(row[x] in CHAR)) continue;
+      const t = Math.min(maxT, 2 + Math.round(2 * Math.sqrt(dist[rowY * w + x])));
+      const off = (d - t) >> 1;
+      for (let y = off; y < off + t; y++) layers[z][y * w + x] = CHAR[row[x]];
+    }
+  }
   return { w, d, h, layers };
 }
+
+function loadExample(ex) {
+  origImage = null;
+  updatePhotoPanel();
+  const m = buildExampleVoxels(ex);
+  W = m.w; D = m.d; H = m.h;
+  vox = m.layers;
+  cur = 0;
+  undoStack.length = 0;
+  renderAll();
+}
+
+// miniaturas isométricas para la galería (mismo constructor que loadExample)
+function exampleVoxels(ex) { return buildExampleVoxels(ex); }
 
 function drawIsoThumb(tc, m, cw, ch) {
   const model = {
