@@ -98,7 +98,13 @@
   .drop.over { border-color: var(--accent); color: var(--accent); }
   .drop strong { color: var(--ink); }
 
-  .examples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .cat-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+  .cat-chips button { font-size: 12px; padding: 3px 10px; border-radius: 999px; }
+  .cat-chips button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .examples {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    max-height: 340px; overflow-y: auto; padding-right: 2px;
+  }
   .example-btn {
     display: flex; flex-direction: column; align-items: center; justify-content: end; gap: 4px;
     padding: 8px 4px 6px; border: 1px solid var(--line); border-radius: 10px;
@@ -229,6 +235,7 @@
       <div class="panel">
         <h2>Figura</h2>
         <div class="stack">
+          <div class="cat-chips" id="catChips" role="tablist" aria-label="Filtrar figuras por temática"></div>
           <div class="examples" id="examples"></div>
           <div class="drop" id="drop" tabindex="0">
             <strong>…o arrastra una foto/dibujo</strong><br>se convierte en silueta 3D con grosor
@@ -1368,66 +1375,179 @@ el('stockBias').addEventListener('change', () => { if (origImage) quantizeImage(
 // Y amarillo · A azul · W blanco · G gris · B marrón · M morado · O naranja
 // N negro · R rojo · V verde · D dorado · P rosa · T madera · '.' vacío
 const CHAR = { Y:0, A:1, W:2, G:3, B:4, M:5, O:6, N:7, R:8, V:9, D:10, P:11, T:12 };
+const CATS = [
+  { id: 'all',    label: 'Todos' },
+  { id: 'basic',  label: 'Básicos' },
+  { id: 'mine',   label: 'Minecraft' },
+  { id: 'db',     label: 'Dragon Ball' },
+  { id: 'heroes', label: 'Héroes' },
+  { id: 'lotr',   label: 'Anillos' },
+  { id: 'st',     label: 'Stranger' },
+  { id: 'retro',  label: 'Retro' },
+];
 const EXAMPLES = [
-  { name: 'Corazón', type: 'extrude', depth: 2, rows: [
-    '..RRR....RRR..',
-    '.RWWRR..RRRRR.',
-    'RWWRRRRRRRRRRR',
-    'RRRRRRRRRRRRRR',
-    'RRRRRRRRRRRRRR',
-    '.RRRRRRRRRRRR.',
-    '..RRRRRRRRRR..',
-    '...RRRRRRRR...',
-    '....RRRRRR....',
-    '.....RRRR.....',
-    '......RR......',
+  // ---- básicos ----
+  { name: 'Corazón', cat: 'basic', type: 'extrude', depth: 2, rows: [
+    '..RRR....RRR..','.RWWRR..RRRRR.','RWWRRRRRRRRRRR','RRRRRRRRRRRRRR',
+    'RRRRRRRRRRRRRR','.RRRRRRRRRRRR.','..RRRRRRRRRR..','...RRRRRRRR...',
+    '....RRRRRR....','.....RRRR.....','......RR......',
   ]},
-  { name: 'Cara', type: 'extrude', depth: 2, rows: [
-    'VVVVVVVV',
-    'VVVVVVVV',
-    'VNNVVNNV',
-    'VNNVVNNV',
-    'VVVNNVVV',
-    'VVNNNNVV',
-    'VVNNNNVV',
-    'VVNVVNVV',
+  { name: 'Flor', cat: 'basic', type: 'extrude', depth: 2, rows: [
+    '...PPPPP...','..PPPPPPP..','.PPPYYYPPP.','.PPYYYYYPP.','.PPYYYYYPP.',
+    '.PPPYYYPPP.','..PPPPPPP..','...PPPPP...','.....V.....','..VV.V.....',
+    '...VVV.....','.....V.....',
   ]},
-  { name: 'Árbol', type: 'layers', layers: [
+  { name: 'Árbol', cat: 'basic', type: 'layers', layers: [
     ['.....', '.....', '..B..', '.....', '.....'],
     ['.....', '.....', '..B..', '.....', '.....'],
     ['.VVV.', 'VVVVV', 'VVVVV', 'VVVVV', '.VVV.'],
     ['.....', '.VVV.', '.VVV.', '.VVV.', '.....'],
     ['.....', '.....', '..V..', '.....', '.....'],
   ]},
-  { name: 'Pirámide', type: 'layers', layers: [
+  { name: 'Pirámide', cat: 'basic', type: 'layers', layers: [
     ['DDDDDDD', 'DDDDDDD', 'DDDDDDD', 'DDDDDDD', 'DDDDDDD', 'DDDDDDD', 'DDDDDDD'],
     ['.......', '.DDDDD.', '.DDDDD.', '.DDDDD.', '.DDDDD.', '.DDDDD.', '.......'],
     ['.......', '.......', '..DDD..', '..DDD..', '..DDD..', '.......', '.......'],
     ['.......', '.......', '.......', '...D...', '.......', '.......', '.......'],
   ]},
-  { name: 'Casa', type: 'extrude', depth: 3, rows: [
-    '......R......',
-    '.....RRR.....',
-    '....RRRRR....',
-    '...RRRRRRR...',
-    '..RRRRRRRRR..',
-    '.RRRRRRRRRRR.',
-    '.TTTTTTTTTTT.',
-    '.TAATTTTTAAT.',
-    '.TAATTTTTAAT.',
-    '.TTTTTBBTTTT.',
-    '.TTTTTBBTTTT.',
-    '.TTTTTBBTTTT.',
+  { name: 'Casa', cat: 'basic', type: 'extrude', depth: 3, rows: [
+    '......R......','.....RRR.....','....RRRRR....','...RRRRRRR...',
+    '..RRRRRRRRR..','.RRRRRRRRRRR.','.TTTTTTTTTTT.','.TAATTTTTAAT.',
+    '.TAATTTTTAAT.','.TTTTTBBTTTT.','.TTTTTBBTTTT.','.TTTTTBBTTTT.',
   ]},
-  { name: 'Invasor', type: 'extrude', depth: 2, rows: [
-    '...M...M...',
-    '...M...M...',
-    '..MMMMMMM..',
-    '.MM.MMM.MM.',
-    'MMMMMMMMMMM',
-    'M.MMMMMMM.M',
-    'M.MM...MM.M',
-    '...MM.MM...',
+  // ---- minecraft ----
+  { name: 'Creeper', cat: 'mine', type: 'extrude', depth: 2, rows: [
+    'VVVVVVVV','VVVVVVVV','VNNVVNNV','VNNVVNNV','VVVNNVVV','VVNNNNVV','VVNNNNVV','VVNVVNVV',
+  ]},
+  { name: 'TNT', cat: 'mine', type: 'extrude', depth: 3, rows: [
+    'RRRRRRRR','RRRRRRRR','RRRRRRRR','WWWWWWWW','WWWNNWWW','WWWWWWWW','RRRRRRRR','RRRRRRRR',
+  ]},
+  { name: 'Espada', cat: 'mine', type: 'extrude', depth: 2, rows: [
+    '....AA....','....AA....','....AA....','....AA....','....AA....','....AA....',
+    '.DDDDDDDD.','....TT....','....TT....',
+  ]},
+  { name: 'Pico', cat: 'mine', type: 'extrude', depth: 2, rows: [
+    'DDDDDDDDD','D...T...D','....T....','....T....','....T....','....T....',
+  ]},
+  { name: 'Zombi', cat: 'mine', type: 'extrude', depth: 2, rows: [
+    'VVVVVVVV','VVVVVVVV','VNVVVVNV','VVVVVVVV','VVNNNNVV','VVVVVVVV','VVVVVVVV','VVVVVVVV',
+  ]},
+  { name: 'Slime', cat: 'mine', type: 'extrude', depth: 2, rows: [
+    '.VVVVVV.','VVVVVVVV','VVNVVNVV','VVVVVVVV','VVVNNVVV','VVVVVVVV','VVVVVVVV','.VVVVVV.',
+  ]},
+  { name: 'Antorcha', cat: 'mine', type: 'extrude', depth: 2, rows: [
+    '...YY...','...OO...','...TT...','...TT...','...TT...','...TT...',
+  ]},
+  { name: 'Cerdo', cat: 'mine', type: 'extrude', depth: 2, rows: [
+    'PPPPPPPP','PPPPPPPP','PNPPPPNP','PPPPPPPP','PPNPPNPP','PPPPPPPP','PPPPPPPP','PPPPPPPP',
+  ]},
+  { name: 'Oveja', cat: 'mine', type: 'extrude', depth: 2, rows: [
+    'WWWWWWWW','WWWWWWWW','WNWWWWNW','WWWWWWWW','WWPPPPWW','WWPPPPWW','WWWWWWWW','WWWWWWWW',
+  ]},
+  // ---- dragon ball ----
+  { name: 'Esfera 4★', cat: 'db', type: 'extrude', depth: 3, rows: [
+    '...OOOO...','..OOOOOO..','.OOOOOOOO.','OOOROOROOO','OOOOOOOOOO',
+    'OOOOOOOOOO','OOOROOROOO','.OOOOOOOO.','..OOOOOO..','...OOOO...',
+  ]},
+  { name: 'Goku', cat: 'db', type: 'extrude', depth: 2, rows: [
+    '.N.N.N.N..','.NNNNNNN..','.NNNNNNN..','.TTTTTTT..','.TNTTTNT..','.TTTTTTT..',
+    '.OOOOOOO..','.OOOOOOO..','.AAAAAAA..','.OOOOOOO..','.OO...OO..','.AA...AA..',
+  ]},
+  { name: 'Nube Kinton', cat: 'db', type: 'extrude', depth: 2, rows: [
+    '..OO..OO..','.OOOOOOOO.','OOOOOOOOOO','.OOOOOOOO.',
+  ]},
+  { name: 'Cápsula', cat: 'db', type: 'extrude', depth: 2, rows: [
+    '.YYYY.','YYYYYY','YYYYYY','WWWWWW','WWWWWW','.WWWW.',
+  ]},
+  { name: 'Radar', cat: 'db', type: 'extrude', depth: 2, rows: [
+    '.VVVVVV.','VVVVVVVV','VVRVVVVV','VVVVVVVV','VVVVVRVV','VVVVVVVV','VRVVVVVV','.VVVVVV.',
+  ]},
+  // ---- superhéroes ----
+  { name: 'Escudo', cat: 'heroes', type: 'extrude', depth: 2, rows: [
+    '...RRRRR...','.RRWWWWWRR.','.RWWRRRWWR.','RRWRRARRWRR','RRWRAAARWRR',
+    'RRWRAWARWRR','RRWRAAARWRR','RRWRRARRWRR','.RWWRRRWWR.','.RRWWWWWRR.','...RRRRR...',
+  ]},
+  { name: 'Murciélago', cat: 'heroes', type: 'extrude', depth: 2, rows: [
+    '...YYYYYY...','.YYYYYYYYYY.','YYYYNYYNYYYY','YYNNNNNNNNYY',
+    'YNNNNNNNNNNY','.YYNNNNNNYY.','...YYYYYY...',
+  ]},
+  { name: 'Arácnido', cat: 'heroes', type: 'extrude', depth: 2, rows: [
+    '..RRRRRR..','.RRRRRRRR.','RRRRRRRRRR','RWWWRRWWWR','RRWWRRWWRR',
+    'RRRRRRRRRR','RRRRRRRRRR','.RRRRRRRR.','..RRRRRR..',
+  ]},
+  { name: 'Hombre de Hierro', cat: 'heroes', type: 'extrude', depth: 2, rows: [
+    '..RRRRRR..','.RRRRRRRR.','.RDDDDDDR.','.RDDDDDDR.','RRDWDDWDRR',
+    '.RDDDDDDR.','.RDDDDDDR.','.RRDDDDRR.','..RRRRRR..',
+  ]},
+  { name: 'Súper escudo', cat: 'heroes', type: 'extrude', depth: 2, rows: [
+    'RRRRRRRRRRR','RYYYYYYYYYR','.RYYYYYYYR.','..RYYYYYR..','...RYYYR...','....RYR....','.....R.....',
+  ]},
+  { name: 'Martillo', cat: 'heroes', type: 'extrude', depth: 3, rows: [
+    '.GGGGGGG.','.GGGGGGG.','.GGGGGGG.','....T....','....T....','....T....','....T....',
+  ]},
+  // ---- señor de los anillos ----
+  { name: 'Anillo Único', cat: 'lotr', type: 'extrude', depth: 2, rows: [
+    '...DDDD...','..DDDDDD..','.DDD..DDD.','.DD....DD.','.DD....DD.',
+    '.DD....DD.','.DDD..DDD.','..DDDDDD..','...DDDD...',
+  ]},
+  { name: 'Ojo de fuego', cat: 'lotr', type: 'extrude', depth: 2, rows: [
+    '...OOOO...','.OOONNOOO.','OOOONNOOOO','OOOONNOOOO','.OOONNOOO.','...OOOO...',
+  ]},
+  { name: 'Puerta hobbit', cat: 'lotr', type: 'extrude', depth: 2, rows: [
+    '...VVVV...','..VVVVVV..','.VVVVVVVV.','VVVVVVVVVV','VVVVVVDVVV',
+    'VVVVVVVVVV','.VVVVVVVV.','..VVVVVV..','...VVVV...',
+  ]},
+  { name: 'Espada élfica', cat: 'lotr', type: 'extrude', depth: 2, rows: [
+    '....GG....','....GG....','....GG....','....GG....','....GG....','....GG....',
+    '.DDDDDDDD.','....BB....','....BB....',
+  ]},
+  { name: 'Hoja de Lórien', cat: 'lotr', type: 'extrude', depth: 2, rows: [
+    '....V....','...VVV...','..VVVVV..','.VVVDVVV.','..VVVVV..','...VVV...','....V....',
+  ]},
+  { name: 'Sombrero mago', cat: 'lotr', type: 'extrude', depth: 2, rows: [
+    '....GG....','...GGGG...','..GGGGGG..','.GGGGGGGG.','GGGGGGGGGG',
+  ]},
+  // ---- stranger things ----
+  { name: 'Gofre', cat: 'st', type: 'extrude', depth: 2, rows: [
+    '.DDDDDDDD.','DDDDDDDDDD','DDBDDBDDBD','DDDDDDDDDD','DDDDDDDDDD',
+    'DDBDDBDDBD','DDDDDDDDDD','DDDDDDDDDD','DDBDDBDDBD','.DDDDDDDD.',
+  ]},
+  { name: 'Demoflor', cat: 'st', type: 'extrude', depth: 2, rows: [
+    '..R.R.R..','.RRRRRRR.','..RNNNR..','.RRNNNRR.','..RRRRR..','...RRR...',
+  ]},
+  { name: 'Luces', cat: 'st', type: 'extrude', depth: 2, rows: [
+    'NNNNNNNNNNNN','.R..Y..V..A.','.R..Y..V..A.',
+  ]},
+  { name: 'Walkie', cat: 'st', type: 'extrude', depth: 2, rows: [
+    '.N....','.N....','GGGGGG','GGGGGG','GNGNGG','GGGGGG','GGGGGG',
+  ]},
+  { name: 'Once', cat: 'st', type: 'extrude', depth: 2, rows: [
+    '.NNNNNN.','TTTTTTTT','TNTTTTNT','TTTTTTTT','TTTTRTTT','TTTTTTTT',
+  ]},
+  // ---- retro ----
+  { name: 'Invasor', cat: 'retro', type: 'extrude', depth: 2, rows: [
+    '...M...M...','...M...M...','..MMMMMMM..','.MM.MMM.MM.','MMMMMMMMMMM',
+    'M.MMMMMMM.M','M.MM...MM.M','...MM.MM...',
+  ]},
+  { name: 'Seta', cat: 'retro', type: 'extrude', depth: 2, rows: [
+    '...RRRRRR...','..RRRRRRRR..','.RRWWRRRWWR.','RRRWWRRRWWRR','RRRRRRRRRRRR',
+    '.RRRRRRRRRR.','...TTTTTT...','...TTTTTT...','...TTTTTT...','..TTTTTTTT..',
+  ]},
+  { name: 'Comecocos', cat: 'retro', type: 'extrude', depth: 2, rows: [
+    '...YYYY...','..YYYYYY..','.YYYYYY...','.YYYYY....','.YYYY.....',
+    '.YYYYY....','.YYYYYY...','..YYYYYY..','...YYYY...',
+  ]},
+  { name: 'Fantasma', cat: 'retro', type: 'extrude', depth: 2, rows: [
+    '..OOOO..','.OOOOOO.','OWWOOWWO','OWAOOWAO','OOOOOOOO','OOOOOOOO','OO.OO.OO',
+  ]},
+  { name: 'Estrella', cat: 'retro', type: 'extrude', depth: 2, rows: [
+    '....Y....','...YYY...','YYYYYYYYY','.YYYYYYY.','..YYYYY..','.YY...YY.','YY.....YY',
+  ]},
+  { name: 'Pieza T', cat: 'retro', type: 'extrude', depth: 2, rows: [
+    'MMMMMM','MMMMMM','..MM..','..MM..',
+  ]},
+  { name: 'Consola', cat: 'retro', type: 'extrude', depth: 2, rows: [
+    'GGGGGGGG','GVVVVVVG','GVVVVVVG','GVVVVVVG','GGGGGGGG','GNGGGRGG','GGGGGGYG','GGGGGGGG',
   ]},
 ];
 
@@ -1495,9 +1615,26 @@ function drawIsoThumb(tc, m, cw, ch) {
   renderVoxelScene(tc, cw, ch, model, rotMFor(VIEW0.yaw, VIEW0.pitch, VIEW0.roll), 1.25);
 }
 
+let curCat = 'all';
+function buildCatChips() {
+  const box = el('catChips');
+  box.innerHTML = '';
+  CATS.forEach(c => {
+    const n = c.id === 'all' ? EXAMPLES.length : EXAMPLES.filter(e => e.cat === c.id).length;
+    const b = document.createElement('button');
+    b.textContent = c.label + ' · ' + n;
+    if (c.id === curCat) b.className = 'active';
+    b.setAttribute('aria-label', 'Mostrar figuras de ' + c.label);
+    b.addEventListener('click', () => { curCat = c.id; buildCatChips(); buildExamples(); });
+    box.appendChild(b);
+  });
+}
+
 function buildExamples() {
   const box = el('examples');
+  box.innerHTML = '';
   EXAMPLES.forEach(ex => {
+    if (curCat !== 'all' && ex.cat !== curCat) return;
     const btn = document.createElement('button');
     btn.className = 'example-btn';
     btn.title = 'Cargar ' + ex.name;
@@ -1517,6 +1654,7 @@ window.addEventListener('resize', () => { render(); renderIso(); });
 
 // ---- init ----
 refreshPaletteUIs();
+buildCatChips();
 buildExamples();
 loadExample(EXAMPLES[0]);
 </script>
