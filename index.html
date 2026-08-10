@@ -227,7 +227,7 @@
   <div class="layout">
     <aside>
       <div class="panel">
-        <h2>1 · Figura</h2>
+        <h2>Figura</h2>
         <div class="stack">
           <div class="examples" id="examples"></div>
           <div class="drop" id="drop" tabindex="0">
@@ -237,8 +237,8 @@
         </div>
       </div>
 
-      <div class="panel">
-        <h2>2 · Importar foto</h2>
+      <div class="panel" id="panelPhoto" hidden>
+        <h2>Ajustes de la foto</h2>
         <div class="stack">
           <input type="range" id="size" min="8" max="48" value="24" aria-label="Ancho de la figura en cubos">
           <div class="hint" id="sizeInfo">Ancho: 24 cubos · 19,2 cm</div>
@@ -254,7 +254,7 @@
       </div>
 
       <div class="panel">
-        <h2>3 · Paleta Tipia · herramientas</h2>
+        <h2>Paleta Tipia · herramientas</h2>
         <div class="tools" role="toolbar" aria-label="Herramientas de edición">
           <button id="toolBrush" class="active" title="Pintar celdas">✏️ Pincel</button>
           <button id="toolFill" title="Rellenar zona">🪣 Bote</button>
@@ -1325,7 +1325,7 @@ el('dlBtn').addEventListener('click', () => {
 function loadFile(file) {
   if (!file || !file.type.startsWith('image/')) return;
   const img = new Image();
-  img.onload = () => { origImage = img; quantizeImage(); };
+  img.onload = () => { origImage = img; updatePhotoPanel(); quantizeImage(); };
   img.src = URL.createObjectURL(file);
 }
 const drop = el('drop');
@@ -1431,8 +1431,12 @@ const EXAMPLES = [
   ]},
 ];
 
+// el panel de ajustes solo aplica a fotos importadas
+function updatePhotoPanel() { el('panelPhoto').hidden = !origImage; }
+
 function loadExample(ex) {
   origImage = null;
+  updatePhotoPanel();
   if (ex.type === 'extrude') {
     const w = ex.rows[0].length, h = ex.rows.length, d = ex.depth;
     newFigure(w, d, h);
