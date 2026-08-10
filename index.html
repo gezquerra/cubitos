@@ -245,8 +245,12 @@
           <div class="row">
             <input type="text" id="mcName" placeholder="Nick de Minecraft" aria-label="Nick de Minecraft"
               style="flex:1;min-width:120px;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)">
-            <button id="mcBtn">Traer cara</button>
           </div>
+          <div class="row">
+            <button id="mcBtn">Solo la cara</button>
+            <button id="mcBodyBtn" class="primary">Cuerpo entero</button>
+          </div>
+          <div class="hint">Trae la skin de ese jugador y monta su figura con su ropa y su cara (16×8×32 cubos).</div>
         </div>
       </div>
 
@@ -1365,26 +1369,88 @@ drop.addEventListener('drop', ev => {
   loadFile(ev.dataTransfer.files[0]);
 });
 
-// cara de una skin de Minecraft por nick (API pública mc-heads.net, con CORS)
-function loadMcFace() {
-  const nick = el('mcName').value.trim();
-  if (!nick) return;
-  const btn = el('mcBtn');
+// skins de Minecraft por nick (API pública mc-heads.net, con CORS)
+function fetchMcImage(url, btn, label, onImg) {
   btn.textContent = 'Cargando…'; btn.disabled = true;
   const img = new Image();
   img.crossOrigin = 'anonymous';
-  img.onload = () => {
-    btn.textContent = 'Traer cara'; btn.disabled = false;
-    origImage = img; updatePhotoPanel(); quantizeImage();
-  };
+  img.onload = () => { btn.textContent = label; btn.disabled = false; onImg(img); };
   img.onerror = () => {
     btn.textContent = 'No encontrado'; btn.disabled = false;
-    setTimeout(() => { btn.textContent = 'Traer cara'; }, 2000);
+    setTimeout(() => { btn.textContent = label; }, 2000);
   };
-  img.src = 'https://mc-heads.net/avatar/' + encodeURIComponent(nick) + '/16';
+  img.src = url;
+}
+function loadMcFace() {
+  const nick = el('mcName').value.trim();
+  if (!nick) return;
+  fetchMcImage('https://mc-heads.net/avatar/' + encodeURIComponent(nick) + '/16',
+    el('mcBtn'), 'Solo la cara',
+    img => { origImage = img; updatePhotoPanel(); quantizeImage(); });
+}
+
+// cuerpo entero con las proporciones del juego: cabeza 8³, cuerpo 8×12×4, brazos y piernas 4×12×4,
+// coloreado desde las regiones estándar de la textura de la skin (64×64 o 64×32)
+function buildMcBody(px, texW) {
+  const BW = 16, BD = 8, BH = 32;
+  const layers = Array.from({ length: BH }, () => new Int16Array(BW * BD).fill(EMPTY));
+  const tex = (u, v) => {
+    const i = (v * texW + u) * 4;
+    if (px[i + 3] < 128) return null;
+    return nearestColor(px[i], px[i + 1], px[i + 2], false);
+  };
+  const put = (x, y, z, c) => { if (c !== null && c >= 0) layers[z][y * BW + x] = c; };
+  const boxTex = s => {
+    // cara frontal extruida en profundidad; laterales y tapa con su propia textura si se indica
+    for (let x = 0; x < s.w; x++)
+      for (let z = 0; z < s.h; z++) {
+        const u = s.front[0] + (s.mirror ? s.w - 1 - x : x);
+        const c = tex(u, s.front[1] + (s.h - 1 - z));
+        for (let y = 0; y < s.d; y++) put(s.x0 + x, s.y0 + y, s.z0 + z, c);
+      }
+    if (s.side)
+      for (let y = 0; y < s.d; y++)
+        for (let z = 0; z < s.h; z++) {
+          const c = tex(s.side[0] + y, s.side[1] + (s.h - 1 - z));
+          if (c !== null) { put(s.x0, s.y0 + y, s.z0 + z, c); put(s.x0 + s.w - 1, s.y0 + y, s.z0 + z, c); }
+        }
+    if (s.top)
+      for (let x = 0; x < s.w; x++)
+        for (let y = 0; y < s.d; y++) {
+          const c = tex(s.top[0] + x, s.top[1] + y);
+          if (c !== null) put(s.x0 + x, s.y0 + y, s.z0 + s.h - 1, c);
+        }
+  };
+  boxTex({ x0: 4, y0: 2, z0: 0, w: 4, d: 4, h: 12, front: [4, 20] });
+  boxTex({ x0: 8, y0: 2, z0: 0, w: 4, d: 4, h: 12, front: [4, 20], mirror: true });
+  boxTex({ x0: 4, y0: 2, z0: 12, w: 8, d: 4, h: 12, front: [20, 20] });
+  boxTex({ x0: 0, y0: 2, z0: 12, w: 4, d: 4, h: 12, front: [44, 20] });
+  boxTex({ x0: 12, y0: 2, z0: 12, w: 4, d: 4, h: 12, front: [44, 20], mirror: true });
+  boxTex({ x0: 4, y0: 0, z0: 24, w: 8, d: 8, h: 8, front: [8, 8], side: [0, 8], top: [8, 0] });
+  return layers;
+}
+function loadMcBody() {
+  const nick = el('mcName').value.trim();
+  if (!nick) return;
+  fetchMcImage('https://mc-heads.net/skin/' + encodeURIComponent(nick),
+    el('mcBodyBtn'), 'Cuerpo entero',
+    img => {
+      const c = document.createElement('canvas');
+      c.width = img.width; c.height = img.height;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+      const data = ctx.getImageData(0, 0, img.width, img.height).data;
+      origImage = null; updatePhotoPanel();
+      W = 16; D = 8; H = 32;
+      vox = buildMcBody(data, img.width);
+      cur = 0;
+      undoStack.length = 0;
+      renderAll();
+    });
 }
 el('mcBtn').addEventListener('click', loadMcFace);
-el('mcName').addEventListener('keydown', ev => { if (ev.key === 'Enter') loadMcFace(); });
+el('mcBodyBtn').addEventListener('click', loadMcBody);
+el('mcName').addEventListener('keydown', ev => { if (ev.key === 'Enter') loadMcBody(); });
 
 // ---- controles de importación ----
 el('size').addEventListener('input', () => {
@@ -3729,6 +3795,183 @@ const EXAMPLES = [
       ['..............', '.RRRRR..RRRRR.', 'RRRRRRRRRRRRRR', 'RRRRRRRRRRRRRR', '.RRRRR..RRRRR.', '..RRR....RRR..'],
       ['..............', '..RRR....RRR..', '.RRRRR..RRRRR.', '.RRRRR..RRRRR.', '..RRR....RRR..', '..............'],
       ['..............', '..............', '..RRR....RRR..', '..RRR....RRR..', '..............', '..............'],
+  ]},
+  // ---- Minecraft cuerpo entero (proporciones del juego) ----
+  { name: "Steve", cat: 'mine', type: 'layers', layers: [
+      ['................', '................', '....GGGGGGGG....', '....GGGGGGGG....', '....GGGGGGGG....', '....GGGGGGGG....', '................', '................'],
+      ['................', '................', '....GGGGGGGG....', '....GGGGGGGG....', '....GGGGGGGG....', '....GGGGGGGG....', '................', '................'],
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', '................', '................'],
+      ['................', '................', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', '................', '................'],
+      ['................', '................', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', '................', '................'],
+      ['................', '................', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', '................', '................'],
+      ['................', '................', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', '................', '................'],
+      ['................', '................', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', '................', '................'],
+      ['................', '................', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', '................', '................'],
+      ['................', '................', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', '................', '................'],
+      ['................', '................', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', 'TTTTAAAAAAAATTTT', '................', '................'],
+      ['................', '................', 'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', '................', '................'],
+      ['................', '................', 'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', '................', '................'],
+      ['................', '................', 'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', '................', '................'],
+      ['....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....BBBBBBBB....'],
+      ['....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....BBBBBBBB....'],
+      ['....TTTBBTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....BBBBBBBB....'],
+      ['....TWATTAWT....', '....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....BBBBBBBB....'],
+      ['....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....TTTTTTTT....', '....BBBBBBBB....'],
+      ['....BTTTTTTB....', '....BTTTTTTB....', '....BTTTTTTB....', '....BTTTTTTB....', '....BTTTTTTB....', '....BTTTTTTB....', '....BTTTTTTB....', '....BBBBBBBB....'],
+      ['....BBBBBBBB....', '....BBBBBBBB....', '....BBBBBBBB....', '....BBBBBBBB....', '....BBBBBBBB....', '....BBBBBBBB....', '....BBBBBBBB....', '....BBBBBBBB....'],
+      ['....BBBBBBBB....', '....BBBBBBBB....', '....BBBBBBBB....', '....BBBBBBBB....', '....BBBBBBBB....', '....BBBBBBBB....', '....BBBBBBBB....', '....BBBBBBBB....'],
+  ]},
+  { name: "Creeper entero", cat: 'mine', type: 'layers', layers: [
+      ['VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV'],
+      ['VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV'],
+      ['VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV'],
+      ['VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV'],
+      ['VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV'],
+      ['VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV'],
+      ['........', '........', '..VVVV..', '..VVVV..', '..VVVV..', '..VVVV..', '........', '........'],
+      ['........', '........', '..VVVV..', '..VVVV..', '..VVVV..', '..VVVV..', '........', '........'],
+      ['........', '........', '..VVVV..', '..VVVV..', '..VVVV..', '..VVVV..', '........', '........'],
+      ['........', '........', '..VVVV..', '..VVVV..', '..VVVV..', '..VVVV..', '........', '........'],
+      ['........', '........', '..VVVV..', '..VVVV..', '..VVVV..', '..VVVV..', '........', '........'],
+      ['........', '........', '..VVVV..', '..VVVV..', '..VVVV..', '..VVVV..', '........', '........'],
+      ['........', '........', '..VVVV..', '..VVVV..', '..VVVV..', '..VVVV..', '........', '........'],
+      ['........', '........', '..VVVV..', '..VVVV..', '..VVVV..', '..VVVV..', '........', '........'],
+      ['........', '........', '..VVVV..', '..VVVV..', '..VVVV..', '..VVVV..', '........', '........'],
+      ['........', '........', '..VVVV..', '..VVVV..', '..VVVV..', '..VVVV..', '........', '........'],
+      ['........', '........', '..VVVV..', '..VVVV..', '..VVVV..', '..VVVV..', '........', '........'],
+      ['........', '........', '..VVVV..', '..VVVV..', '..VVVV..', '..VVVV..', '........', '........'],
+      ['VVNVVNVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV'],
+      ['VVNNNNVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV'],
+      ['VVNNNNVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV'],
+      ['VVVNNVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV'],
+      ['VNNVVNNV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV'],
+      ['VNNVVNNV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV'],
+      ['VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV'],
+      ['VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV', 'VVVVVVVV'],
+  ]},
+  { name: "Zombi entero", cat: 'mine', type: 'layers', layers: [
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '....MMMMMMMM....', '................', '................'],
+      ['................', '................', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', '................', '................'],
+      ['................', '................', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', '................', '................'],
+      ['................', '................', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', '................', '................'],
+      ['................', '................', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', '................', '................'],
+      ['................', '................', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', '................', '................'],
+      ['................', '................', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', '................', '................'],
+      ['................', '................', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', '................', '................'],
+      ['................', '................', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', '................', '................'],
+      ['................', '................', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', 'VVVVAAAAAAAAVVVV', '................', '................'],
+      ['................', '................', 'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', '................', '................'],
+      ['................', '................', 'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', '................', '................'],
+      ['................', '................', 'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', 'AAAAAAAAAAAAAAAA', '................', '................'],
+      ['....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....'],
+      ['....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....'],
+      ['....VVVNNVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....'],
+      ['....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....'],
+      ['....VNVVVVNV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....'],
+      ['....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....'],
+      ['....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....'],
+      ['....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....', '....VVVVVVVV....'],
+  ]},
+  { name: "Esqueleto entero", cat: 'mine', type: 'layers', layers: [
+      ['..........', '..........', '..........', '..WW..WW..', '..WW..WW..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', '..WW..WW..', '..WW..WW..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', '..WW..WW..', '..WW..WW..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', '..WW..WW..', '..WW..WW..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', '..WW..WW..', '..WW..WW..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', '..WW..WW..', '..WW..WW..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', '..WW..WW..', '..WW..WW..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', '..WW..WW..', '..WW..WW..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', '..WW..WW..', '..WW..WW..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', '..WW..WW..', '..WW..WW..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', '..WW..WW..', '..WW..WW..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', '..WW..WW..', '..WW..WW..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'WWWWWWWWWW', 'WWWWWWWWWW', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'WWWWWWWWWW', 'WWWWWWWWWW', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'WWGGGGGGWW', 'WWGGGGGGWW', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'WWWWWWWWWW', 'WWWWWWWWWW', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'WWWWWWWWWW', 'WWWWWWWWWW', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'WWGGGGGGWW', 'WWGGGGGGWW', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'WWWWWWWWWW', 'WWWWWWWWWW', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'WWWWWWWWWW', 'WWWWWWWWWW', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'WWGGGGGGWW', 'WWGGGGGGWW', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'WWWWWWWWWW', 'WWWWWWWWWW', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'WWWWWWWWWW', 'WWWWWWWWWW', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'WWGGGGGGWW', 'WWGGGGGGWW', '..........', '..........', '..........'],
+      ['.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.'],
+      ['.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.'],
+      ['.WWWNNWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.'],
+      ['.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.'],
+      ['.WNNWWNNW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.'],
+      ['.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.'],
+      ['.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.'],
+      ['.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.', '.WWWWWWWW.'],
+  ]},
+  { name: "Enderman", cat: 'mine', type: 'layers', layers: [
+      ['..........', '..........', '..........', '..NN..NN..', '..NN..NN..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', '..NN..NN..', '..NN..NN..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', '..NN..NN..', '..NN..NN..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', '..NN..NN..', '..NN..NN..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', '..NN..NN..', '..NN..NN..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', '..NN..NN..', '..NN..NN..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', '..NN..NN..', '..NN..NN..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', '..NN..NN..', '..NN..NN..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', '..NN..NN..', '..NN..NN..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', '..NN..NN..', '..NN..NN..', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'NNNN..NNNN', 'NNNN..NNNN', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'NNNN..NNNN', 'NNNN..NNNN', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'NNNN..NNNN', 'NNNN..NNNN', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'NNNN..NNNN', 'NNNN..NNNN', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'NNNNNNNNNN', 'NNNNNNNNNN', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'NNNNNNNNNN', 'NNNNNNNNNN', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'NNNNNNNNNN', 'NNNNNNNNNN', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'NNNNNNNNNN', 'NNNNNNNNNN', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'NNNNNNNNNN', 'NNNNNNNNNN', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'NNNNNNNNNN', 'NNNNNNNNNN', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'NNNNNNNNNN', 'NNNNNNNNNN', '..........', '..........', '..........'],
+      ['..........', '..........', '..........', 'NNNNNNNNNN', 'NNNNNNNNNN', '..........', '..........', '..........'],
+      ['.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.'],
+      ['.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.'],
+      ['.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.'],
+      ['.MMMMMMMM.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.'],
+      ['.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.'],
+      ['.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.'],
+      ['.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.'],
+      ['.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.', '.NNNNNNNN.'],
+  ]},
+  { name: "Cerdo entero", cat: 'mine', type: 'layers', layers: [
+      ['........', '........', '........', '........', '........', 'PP....PP', 'PP....PP', '........', '........', '........', '........', 'PP....PP', 'PP....PP', '........'],
+      ['........', '........', '........', '........', '........', 'PP....PP', 'PP....PP', '........', '........', '........', '........', 'PP....PP', 'PP....PP', '........'],
+      ['........', '........', '........', '........', '........', 'PP....PP', 'PP....PP', '........', '........', '........', '........', 'PP....PP', 'PP....PP', '........'],
+      ['........', '........', '........', '........', '........', 'PP....PP', 'PP....PP', '........', '........', '........', '........', 'PP....PP', 'PP....PP', '........'],
+      ['........', '........', '........', '........', '........', 'PP....PP', 'PP....PP', '........', '........', '........', '........', 'PP....PP', 'PP....PP', '........'],
+      ['........', '........', '........', '........', '........', 'PP....PP', 'PP....PP', '........', '........', '........', '........', 'PP....PP', 'PP....PP', '........'],
+      ['.PPPPPP.', '.PPPPPP.', '.PPPPPP.', '.PPPPPP.', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP'],
+      ['.PPNNPP.', '.PPPPPP.', '.PPPPPP.', '.PPPPPP.', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP'],
+      ['.PPNNPP.', '.PPPPPP.', '.PPPPPP.', '.PPPPPP.', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP'],
+      ['.PPPPPP.', '.PPPPPP.', '.PPPPPP.', '.PPPPPP.', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP'],
+      ['.PNPPNP.', '.PPPPPP.', '.PPPPPP.', '.PPPPPP.', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP'],
+      ['.PPPPPP.', '.PPPPPP.', '.PPPPPP.', '.PPPPPP.', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP', 'PPPPPPPP'],
   ]},
 ];
 
