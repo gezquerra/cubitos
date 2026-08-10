@@ -243,8 +243,10 @@
           <input type="range" id="size" min="8" max="48" value="24" aria-label="Ancho de la figura en cubos">
           <div class="hint" id="sizeInfo">Ancho: 24 cubos · 19,2 cm</div>
           <label class="row">Grosor (fondo):
-            <input type="number" id="depth" min="1" max="6" value="2"> cubos
+            <input type="number" id="depth" min="1" max="10" value="3"> cubos
           </label>
+          <label class="row"><input type="checkbox" id="relief"> Relieve 3D con IA (profundidad)</label>
+          <div class="hint" id="depthStatus">Con relieve, el grosor de cada zona depende de la profundidad estimada en la foto (espalda plana, el frente sobresale; máximo = el grosor). El modelo (~50 MB) se descarga una vez y todo se procesa en tu navegador: la foto no sale de tu equipo.</div>
           <label class="row"><input type="checkbox" id="dither"> Tramado (fotos con degradados)</label>
           <label class="row"><input type="checkbox" id="stockBias" checked> Favorecer colores de los que tengo cubos</label>
         </div>
@@ -419,12 +421,50 @@ function rowLabel(y) {
   return s;
 }
 
-// ---- importar foto: silueta extruida ----
-function quantizeImage() {
-  if (!origImage) return;
+// ---- relieve: estimación de profundidad con IA en el navegador ----
+let depthPipe = null;
+async function ensureDepthModel() {
+  if (depthPipe) return depthPipe;
+  const status = el('depthStatus');
+  status.textContent = 'Cargando motor de IA…';
+  const T = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0');
+  const progress_callback = p => {
+    if (p.status === 'progress' && p.file && p.file.endsWith('.onnx'))
+      status.textContent = 'Descargando modelo de profundidad… ' + Math.round(p.progress || 0) + '%';
+  };
+  const MODEL = 'onnx-community/depth-anything-v2-small';
+  try {
+    depthPipe = await T.pipeline('depth-estimation', MODEL, { device: 'webgpu', progress_callback });
+  } catch (e) {
+    depthPipe = await T.pipeline('depth-estimation', MODEL, { progress_callback });
+  }
+  status.textContent = 'Modelo de profundidad listo ✓ — todo se procesa en tu navegador.';
+  return depthPipe;
+}
+async function computeDepthGrid(gw, gh) {
+  const pipe = await ensureDepthModel();
+  const side = Math.max(origImage.width, origImage.height);
+  const scale = Math.min(1, 518 / side);
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(origImage.width * scale));
+  c.height = Math.max(1, Math.round(origImage.height * scale));
+  c.getContext('2d').drawImage(origImage, 0, 0, c.width, c.height);
+  const out = await pipe(c.toDataURL());
+  const small = await out.depth.resize(gw, gh);
+  return small.data; // escala de grises por celda: más brillante = más cerca
+}
+
+// ---- importar foto: silueta extruida (grosor fijo o relieve por profundidad) ----
+let quantizing = false;
+async function quantizeImage() {
+  if (!origImage || quantizing) return;
+  quantizing = true;
+  try { await quantizeImageInner(); } finally { quantizing = false; }
+}
+async function quantizeImageInner() {
   const gw = el('size').value | 0;
   const gh = Math.min(48, Math.max(2, Math.round(gw * origImage.height / origImage.width)));
-  const depth = Math.min(6, Math.max(1, el('depth').value | 0));
+  const depth = Math.min(10, Math.max(1, el('depth').value | 0));
 
   const c = document.createElement('canvas');
   c.width = gw; c.height = gh;
@@ -473,14 +513,39 @@ function quantizeImage() {
     }
   }
 
-  // extrusión: la fila de abajo de la imagen es la capa 0; el color se repite en profundidad
+  // relieve opcional: profundidad estimada por IA por celda
+  let depthGrid = null;
+  if (el('relief').checked) {
+    try {
+      depthGrid = await computeDepthGrid(gw, gh);
+    } catch (e) {
+      el('depthStatus').textContent = 'Relieve no disponible en este entorno (se necesita conexión al CDN). Usando grosor uniforme.';
+      el('relief').checked = false;
+    }
+  }
+  // normalizar profundidad solo dentro de la silueta
+  let dmin = 255, dmax = 0;
+  if (depthGrid) {
+    for (let i = 0; i < gw * gh; i++) {
+      if (img[i] === EMPTY) continue;
+      const dv = depthGrid[i];
+      if (dv < dmin) dmin = dv;
+      if (dv > dmax) dmax = dv;
+    }
+    if (dmax <= dmin) depthGrid = null;
+  }
+
+  // extrusión: la fila de abajo de la imagen es la capa 0
+  // con relieve, la espalda (y = fondo-1) es plana y el frente sobresale según la profundidad
   newFigure(gw, depth, gh);
   for (let z = 0; z < H; z++) {
     const rowY = H - 1 - z;
     for (let x = 0; x < W; x++) {
       const v = img[rowY * W + x];
       if (v === EMPTY) continue;
-      for (let y = 0; y < D; y++) vox[z][y * W + x] = v;
+      let t = D;
+      if (depthGrid) t = 1 + Math.round((depthGrid[rowY * gw + x] - dmin) / (dmax - dmin) * (D - 1));
+      for (let y = D - t; y < D; y++) vox[z][y * W + x] = v;
     }
   }
   // quitar capas superiores vacías
@@ -1267,6 +1332,18 @@ el('size').addEventListener('input', () => {
   if (origImage) quantizeImage();
 });
 el('depth').addEventListener('change', () => { if (origImage) quantizeImage(); });
+el('relief').addEventListener('change', async () => {
+  if (el('relief').checked) {
+    try {
+      await ensureDepthModel(); // empieza la descarga ya, aunque no haya foto aún
+    } catch (e) {
+      el('depthStatus').textContent = 'IA no disponible en este entorno (se necesita conexión al CDN de la librería). En la web de GitHub Pages sí funciona.';
+      el('relief').checked = false;
+      return;
+    }
+  }
+  if (origImage) quantizeImage();
+});
 el('dither').addEventListener('change', () => { if (origImage) quantizeImage(); });
 el('stockBias').addEventListener('change', () => { if (origImage) quantizeImage(); });
 
